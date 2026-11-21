@@ -1202,6 +1202,25 @@
     }, 100);
   }
 
+  // L'ECHEC D'ENVOI SE DIT AU SERVEUR (ticket 17443, 21/11/2026, reprend
+  // 17308). Le 20/11, le POST d'Anne n'a jamais atteint le service et rien ne
+  // disait pourquoi. A chaque echec, un ping {etape: 'echec-envoi', statut,
+  // type} part vers le compteur (journal a part cote serveur, ticket 17296) :
+  // statut HTTP (0 = pas de reponse), type dans une liste fermee. Rien d'autre :
+  // ni adresse, ni prenom, ni texte d'erreur. Un echec du ping reste muet.
+  function signalerEchec(statut, type) {
+    envoyerMesure({ etape: 'echec-envoi', statut: statut, type: type });
+  }
+  function typeDeReponse(r) {
+    var t = '';
+    try { t = String((r.headers && r.headers.get('Content-Type')) || '').toLowerCase(); } catch (e) { t = ''; }
+    if (!t) return 'vide';
+    if (t.indexOf('text/html') === 0) return 'html';
+    if (t.indexOf('application/json') === 0) return 'json';
+    if (t.indexOf('text/') === 0) return 'texte';
+    return 'autre';
+  }
+
   function envoyer(donnees) {
     pendant(true);
     if (!window.fetch) { rate('Ce navigateur ne sait pas envoyer la demande.'); return; }
@@ -1209,7 +1228,8 @@
     // Un délai maximum, sinon un réseau qui ne répond ni oui ni non laisse le
     // bouton sur « Envoi… » indéfiniment.
     var ctrl = window.AbortController ? new AbortController() : null;
-    var minuterie = setTimeout(function () { if (ctrl) ctrl.abort(); }, DELAI_MAX);
+    var coupe = false;   // vrai si c'est NOTRE délai qui a coupé (type 'delai')
+    var minuterie = setTimeout(function () { if (ctrl) { coupe = true; ctrl.abort(); } }, DELAI_MAX);
 
     fetch(API, {
       method: 'POST',
@@ -1218,28 +1238,30 @@
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) {
       clearTimeout(minuterie);
+      function echoue(motif) { signalerEchec(r.status, typeDeReponse(r)); rate(motif); }
       if (r.ok) {
         // Un 200 n'est plus forcément le succès normal : on lit le corps avant
         // de décider quel écran montrer. Un corps illisible ou incohérent (pas
         // `ok: true`) est une erreur visible, jamais un faux succès.
         return r.json().then(function (j) {
-          if (!j || j.ok !== true) { rate('Réponse illisible, réessaie ou écris-nous directement.'); return; }
+          if (!j || j.ok !== true) { echoue('Réponse illisible, réessaie ou écris-nous directement.'); return; }
           if (j.etat === 'a_verifier') { enControle(j.message); return; }
-          if (j.etat !== undefined) { rate('Réponse illisible, réessaie ou écris-nous directement.'); return; }
+          if (j.etat !== undefined) { echoue('Réponse illisible, réessaie ou écris-nous directement.'); return; }
           reussi();
         }, function () {
-          rate('Réponse illisible, réessaie ou écris-nous directement.');
+          echoue('Réponse illisible, réessaie ou écris-nous directement.');
         });
       }
       // Le serveur sait dire pourquoi (demande trop longue, trop de demandes) :
       // on répète SON message plutôt que d'en inventer un.
       return r.json().then(function (j) {
-        rate((j && j.erreur) ? j.erreur : 'L\'envoi n\'a pas abouti.');
+        echoue((j && j.erreur) ? j.erreur : 'L\'envoi n\'a pas abouti.');
       }, function () {
-        rate('L\'envoi n\'a pas abouti.');
+        echoue('L\'envoi n\'a pas abouti.');
       });
     }, function () {
       clearTimeout(minuterie);
+      signalerEchec(0, coupe ? 'delai' : 'reseau');
       rate('L\'envoi n\'a pas abouti.');
     });
   }

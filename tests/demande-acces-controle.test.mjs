@@ -51,7 +51,7 @@ function creerElement(id) {
 // script réel : getElementById, classList, querySelector, scrollIntoView,
 // addEventListener, form.elements). Pas un navigateur, juste assez pour que
 // le vrai script tourne sans toucher le réseau.
-function construireContexte({ search = '', hash = '' } = {}) {
+function construireContexte({ search = '', hash = '', minuteur = setTimeout } = {}) {
   const ids = ['repli', 'repli-texte', 'repli-motif', 'merci', 'controle', 'controle-titre', 'btn-envoyer', 'btn-copier', 'bloc-provenance-qui'];
   const elements = new Map();
   for (const id of ids) elements.set(id, creerElement(id));
@@ -95,7 +95,7 @@ function construireContexte({ search = '', hash = '' } = {}) {
     window: window_,
     navigator: { clipboard: undefined },
     console,
-    setTimeout, clearTimeout,
+    setTimeout: minuteur, clearTimeout,
     AbortController: globalThis.AbortController,
     fetch(url, opts) {
       // Ticket 13571 (30/10/2026) : la lecture de la version des conditions a
@@ -446,4 +446,89 @@ test('ticket 12418 : un échec du ping du formulaire est ignoré en silence', as
   assert.equal(c.visible('repli'), false);
   assert.equal(c.visible('merci'), false);
   assert.equal(c.visible('controle'), false);
+});
+
+// Ticket 17443 (21/11/2026, reprend 17308) : un envoi de la demande d'acces qui
+// echoue le dit au serveur ({etape: 'echec-envoi', statut, type}, journal
+// data/echecs-envoi-landing.jsonl cote serveur, ticket 17296). Cause : le
+// 20/11, le POST d'Anne n'a jamais atteint le service et rien ne disait
+// pourquoi ; trois ouvertures du formulaire par le lien de l'ecole n'ont donne
+// aucune demande, sans qu'on sache si l'envoi avait echoue.
+function echecsSignales(c) {
+  return c.pings.map((p) => JSON.parse(p.opts.body)).filter((b) => b.etape === 'echec-envoi');
+}
+function reponse(status, typeContenu, json) {
+  return {
+    ok: status >= 200 && status < 300, status,
+    headers: { get: (n) => (/^content-type$/i.test(n) ? typeContenu : null) },
+    json,
+  };
+}
+
+test('17443.1 : fetch rejeté (réseau) : echec-envoi statut 0, type reseau, rien d\'autre dans le corps', async () => {
+  const c = construireContexte({ search: '?d=ecole' });
+  c.definirReponse(async () => { throw new TypeError('Failed to fetch'); });
+  await c.soumettre(DONNEES_VALIDES);
+  assert.equal(c.visible('repli'), true);
+  assert.deepEqual(echecsSignales(c), [{ etape: 'echec-envoi', statut: 0, type: 'reseau' }]);
+});
+
+test('17443.2 : délai dépassé (notre AbortController) : statut 0, type delai', async () => {
+  const minuteur = (fn, ms) => (ms >= 15000 ? setImmediate(fn) : setTimeout(fn, ms));
+  const c = construireContexte({ minuteur });
+  c.definirReponse((url, opts) => new Promise((_, rejeter) => {
+    if (!opts.signal) return;
+    opts.signal.addEventListener('abort', () => rejeter(new Error('AbortError')));
+  }));
+  await c.soumettre(DONNEES_VALIDES);
+  assert.equal(c.visible('repli'), true);
+  assert.deepEqual(echecsSignales(c), [{ etape: 'echec-envoi', statut: 0, type: 'delai' }]);
+});
+
+for (const [typeContenu, attendu] of [
+  ['text/html; charset=UTF-8', 'html'],
+  ['application/json', 'json'],
+  ['text/plain', 'texte'],
+  [null, 'vide'],
+  ['application/octet-stream', 'autre'],
+]) {
+  test('17443.3 : réponse 403 en ' + typeContenu + ' : statut 403, type ' + attendu, async () => {
+    const c = construireContexte();
+    c.definirReponse(async () => reponse(403, typeContenu, async () => { throw new Error('pas du JSON'); }));
+    await c.soumettre(DONNEES_VALIDES);
+    assert.equal(c.visible('repli'), true);
+    assert.deepEqual(echecsSignales(c), [{ etape: 'echec-envoi', statut: 403, type: attendu }]);
+  });
+}
+
+test('17443.4 : un 200 au corps illisible compte aussi (page de défi servie en 200)', async () => {
+  const c = construireContexte();
+  c.definirReponse(async () => reponse(200, 'text/html', async () => { throw new Error('pas du JSON'); }));
+  await c.soumettre(DONNEES_VALIDES);
+  assert.equal(c.visible('merci'), false);
+  assert.deepEqual(echecsSignales(c), [{ etape: 'echec-envoi', statut: 200, type: 'html' }]);
+});
+
+test('17443.5 : un refus motivé du serveur (429 JSON) est signalé, sans son texte', async () => {
+  const c = construireContexte();
+  c.definirReponse(async () => reponse(429, 'application/json', async () => ({ erreur: 'Trop de demandes depuis cette connexion.' })));
+  await c.soumettre(DONNEES_VALIDES);
+  assert.match(c.texte('repli-motif'), /Trop de demandes/);
+  assert.deepEqual(echecsSignales(c), [{ etape: 'echec-envoi', statut: 429, type: 'json' }]);
+});
+
+test('17443.6 : un envoi réussi ou retenu au contrôle ne signale aucun échec', async () => {
+  for (const corps of [{ ok: true }, { ok: true, etat: 'a_verifier', message: 'On vérifie.' }]) {
+    const c = construireContexte();
+    c.definirReponse(async () => reponse(200, 'application/json', async () => corps));
+    await c.soumettre(DONNEES_VALIDES);
+    assert.deepEqual(echecsSignales(c), []);
+  }
+});
+
+test('17443.7 : réponse sans en-têtes lisibles : le signalement part quand même (type vide)', async () => {
+  const c = construireContexte();
+  c.definirReponse(async () => ({ ok: false, status: 502, json: async () => { throw new Error('x'); } }));
+  await c.soumettre(DONNEES_VALIDES);
+  assert.deepEqual(echecsSignales(c), [{ etape: 'echec-envoi', statut: 502, type: 'vide' }]);
 });
