@@ -311,31 +311,27 @@ test('ticket 10680 : le formulaire ne demande plus nom, téléphone ni adresse p
   const noms = [...HTML.matchAll(/<(?:input|select|textarea)\b[^>]*\bname="([^"]+)"/g)].map(m => m[1]);
   // provenance_qui : la ligne « de la part de qui » du ticket 11859, jointe à provenance à l'envoi.
   // execution_anticipee : la case facultative de demande expresse du ticket 15457 (CGU 1.1 art. 9).
-  assert.deepEqual(noms.sort(), ['champ_b7', 'conditions', 'email', 'execution_anticipee', 'prenom', 'provenance', 'provenance_qui', 'quoi', 'volume'].sort());
+  assert.deepEqual(noms.sort(), ['champ_b7', 'conditions', 'email', 'execution_anticipee', 'prenom', 'provenance', 'provenance_qui'].sort());
 });
 
-test('ticket 10680 : volume et provenance sont des pastilles de 44 px, pas des champs visibles', () => {
-  assert.match(HTML, /<input type="hidden" id="f-volume" name="volume"/);
+test('formulaire court (Laurent, 30/11/2026) : ni « combien d\'objets » ni « ce que tu as chez toi » ; provenance reste en pastilles de 44 px', () => {
+  assert.doesNotMatch(HTML, /name="volume"/);
+  assert.doesNotMatch(HTML, /name="quoi"/);
   assert.match(HTML, /<input type="hidden" id="f-provenance" name="provenance"/);
   assert.match(HTML, /\.pastille \{[^}]*min-height: 44px/);
-  assert.equal((HTML.match(/class="pastille"/g) || []).length, 8);
+  assert.equal((HTML.match(/class="pastille"/g) || []).length, 4);
 });
 
-test('ticket 10680 : l\'envoi ne porte plus nom, téléphone ni adresse, et une pastille choisie part dans volume', async () => {
+test('formulaire court : l\'envoi ne porte ni nom, ni téléphone, ni adresse, et part avec la seule adresse mail', async () => {
   const c = construireContexte();
   c.definirReponse(async () => ({ ok: true, status: 200, json: async () => ({ ok: true }) }));
-  const pastille = { attrs: { 'aria-pressed': 'false', 'data-valeur': 'Entre 5 et 20' },
-    getAttribute(k) { return this.attrs[k]; }, setAttribute(k, v) { this.attrs[k] = v; } };
-  pastille.parentNode = { children: [pastille], getAttribute: () => 'volume' };
-  pastille.closest = () => pastille;
-  c.form.listeners.click[0]({ target: pastille });
-  assert.equal(pastille.attrs['aria-pressed'], 'true');
-  await c.soumettre({ prenom: 'Jo', email: 'jo@exemple.fr', quoi: 'des livres', champ_b7: '' });
+  await c.soumettre({ prenom: '', email: 'jo@exemple.fr', champ_b7: '' });
+  assert.equal(c.fetchAppels.length >= 1, true);
   const corps = JSON.parse(c.fetchAppels[0].opts.body);
-  assert.equal(corps.volume, 'Entre 5 et 20');
+  assert.equal(corps.email, 'jo@exemple.fr');
   for (const k of ['nom', 'telephone', 'adresse']) assert.equal(k in corps, false, k);
-  c.form.listeners.click[0]({ target: pastille });
-  assert.equal(c.form.elements.volume.value, '', 'un second appui défait le choix');
+  assert.equal(corps.volume || '', '');
+  assert.equal(corps.quoi || '', '');
 });
 
 // Ticket 11859 (suite de 11853) : le parrainage part sans lien codé, la

@@ -701,8 +701,7 @@
           <h2>Ce formulaire a besoin de JavaScript</h2>
           <p>
             Il est désactivé dans ce navigateur, donc le bouton ci-dessous n'enverra
-            rien. Écris-nous directement, avec ton adresse mail et ce que tu as
-            chez toi :
+            rien. Écris-nous directement, avec ton adresse mail :
           </p>
           <p class="adresse">contact@debarras.app</p>
         </div>
@@ -721,28 +720,11 @@
             <span class="aide">C'est là qu'on te répond.</span>
           </div>
 
-          <div class="champ" data-champ="quoi">
-            <label for="f-quoi">Ce que tu as chez toi</label>
-            <textarea id="f-quoi" name="quoi" placeholder="Des vêtements d'enfants, une vieille console, du matériel de sport…"></textarea>
-            <span class="aide">Quelques mots suffisent, on n'attend pas un inventaire.</span>
-          </div>
-
-          <!-- Volume et provenance : deux pastilles facultatives, pas des champs
-               (ticket 10680, audit 10512). Téléphone et adresse postale ne sont
-               plus demandés ici : l'application les demande au moment utile.
-               Les valeurs vivent dans deux champs cachés du même nom qu'avant,
-               donc le serveur et le texte de repli ne changent pas. -->
-          <div class="champ" data-champ="volume">
-            <span class="libelle-groupe" id="l-volume">Combien d'objets, à peu près <span class="aide">(facultatif)</span></span>
-            <div class="pastilles" role="group" aria-labelledby="l-volume" data-cible="volume">
-              <button type="button" class="pastille" aria-pressed="false" data-valeur="Moins de 5">Moins de 5</button>
-              <button type="button" class="pastille" aria-pressed="false" data-valeur="Entre 5 et 20">5 à 20</button>
-              <button type="button" class="pastille" aria-pressed="false" data-valeur="Entre 20 et 50">20 à 50</button>
-              <button type="button" class="pastille" aria-pressed="false" data-valeur="Plus de 50">Plus de 50</button>
-            </div>
-            <input type="hidden" id="f-volume" name="volume" value="">
-          </div>
-
+          <!-- Formulaire court (Laurent, 30/11/2026 : « pas besoin de demander combien d'objets
+               ni de poser des questions qui ralentissent »). Les champs « Ce que tu as
+               chez toi » et « Combien d'objets » sont retirés ; le serveur les accepte
+               absents (lib/demande-acces.mjs). Provenance reste : une pastille facultative,
+               seule mesure du bouche-à-oreille (tickets 10680, 11859). -->
           <div class="champ" data-champ="provenance">
             <span class="libelle-groupe" id="l-provenance">Où as-tu entendu parler de nous <span class="aide">(facultatif)</span></span>
             <div class="pastilles" role="group" aria-labelledby="l-provenance" data-cible="provenance">
@@ -1130,8 +1112,6 @@
       'Je voudrais essayer Débarras.\n\n' +
       'Prénom : ' + (prenom || 'non précisé') + '\n' +
       'Adresse mail : ' + email + '\n' +
-      'Nombre d\'objets : ' + (volume || 'non précisé') + '\n' +
-      'Ce que j\'ai chez moi : ' + (quoi || 'non précisé') + '\n' +
       'Où j\'en ai entendu parler : ' + (provenance || 'non précisé') + '\n\n' +
       'Merci !\n';
 
