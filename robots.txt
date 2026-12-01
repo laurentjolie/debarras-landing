@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://debarras.app/sitemap.xml
