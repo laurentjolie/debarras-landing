@@ -156,17 +156,6 @@
   .promesse h3 { font-size: clamp(21px, 2.7vw, 28px); color: var(--or-texte); }
   .promesse p { color: var(--texte-doux); font-size: 0.97rem; max-width: 40ch; }
 
-  /* ── Les trois raisons : du texte long, en colonnes lisibles ───────── */
-  .raisons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  @media (max-width: 900px) { .raisons { grid-template-columns: 1fr; } }
-  .raison {
-    background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon);
-    padding: 24px 22px 26px; display: grid; gap: 10px; align-content: start;
-  }
-  .raison-cle { font-size: 0.7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--or-texte); }
-  .raison h3 { font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
-  .raison p { color: var(--texte-doux); font-size: 0.95rem; }
-
   .etapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
   @media (max-width: 1000px) { .etapes { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 560px) { .etapes { grid-template-columns: 1fr; } }
@@ -389,9 +378,6 @@
      qui l'accompagnait est retiré, contraire à D-2026-10-26-a (tests/sans-mandat). ── */
   .ouverture--preuve .texte { display: grid; gap: 20px; }
   .ouverture--preuve h1 { max-width: 15ch; font-size: clamp(36px, 5.2vw, 62px); }
-  .preuve { font-size: .92rem; color: var(--texte-doux); max-width: 56ch; border-top: 1px solid var(--bord); padding-top: 14px; }
-  .preuve b { color: var(--texte); }
-  .preuve small { display: block; margin-top: 4px; font-size: .78rem; color: var(--texte-tres-doux); }
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Service","name":"débarras.app","url":"https://debarras.app/",
@@ -429,8 +415,6 @@
         <a class="bouton bouton--large" href="#acces">Commencer avec une photo</a>
         <span class="note">Ton code arrive par courriel.</span>
       </div>
-      <p class="preuve"><b>21 objets vendus depuis le 1er septembre</b> · vendus en 23 jours en médiane · commission 5 %, rien si ça ne part pas.
-        <small>Chiffres relevés le 1er décembre 2026.</small></p>
     </div>
   </header>
 
@@ -442,61 +426,18 @@
     <div class="promesses">
       <article class="promesse">
         <h3 class="titrage">Tu gagnes plus</h3>
-        <p>Le prix n'est pas posé au hasard ni au feeling du dimanche soir, et la
-           négociation ne descend jamais sous le plancher que tu as fixé.</p>
+        <p>Un prix estimé pour cet objet-là, et une négociation qui ne descend jamais
+           sous le plancher que tu as fixé.</p>
       </article>
       <article class="promesse">
         <h3 class="titrage">Tu vends plus d'objets</h3>
-        <p>Ceux que tu n'aurais jamais pris le temps de mettre en ligne partent aussi,
-           parce que les mettre en ligne ne te coûte plus qu'une photo.</p>
+        <p>Ceux que tu n'aurais jamais mis en ligne partent aussi : une photo suffit
+           pour leboncoin, Vinted et eBay.</p>
       </article>
       <article class="promesse">
         <h3 class="titrage">Tu vends plus vite</h3>
-        <p>L'annonce part tout de suite, sur plusieurs plateformes à la fois, et
-           l'acheteur qui écrit obtient une réponse sans attendre.</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="titre">
-      <span class="etiquette">Pourquoi ça marche</span>
-      <h2 class="titrage">Vendre d'occasion, c'est trois métiers qu'on regroupe en un seul endroit.</h2>
-    </div>
-    <div class="raisons">
-      <article class="raison">
-        <span class="raison-cle">Le nombre d'endroits</span>
-        <h3>Trois plateformes au lieu d'une</h3>
-        <p>
-          leboncoin, Vinted et eBay ne s'adressent pas aux mêmes gens. Un jouet
-          d'enfant part sur leboncoin, un pull sur Vinted, une carte de collection
-          trouve son acheteur à l'autre bout de l'Europe sur eBay. Publier partout à la main est
-          un travail de recopie que personne ne fait deux fois ; ici, c'est la même
-          photo qui donne trois annonces adaptées à chaque plateforme, avec la
-          catégorie et l'état que chacune attend.
-        </p>
-      </article>
-      <article class="raison">
-        <span class="raison-cle">La réactivité</span>
-        <h3>Une réponse tout de suite, pas dimanche</h3>
-        <p>
-          Un acheteur qui demande « toujours disponible ? » et qui attend deux jours
-          est déjà parti ailleurs. Les messages sont suivis en continu, les relances
-          aussi, et l'objet est retiré des autres plateformes dès qu'il est vendu sur
-          l'une d'elles. C'est le moment où la plupart des ventes entre particuliers se
-          perdent, et c'est celui qui demande le moins de talent : juste d'être là.
-        </p>
-      </article>
-      <article class="raison">
-        <span class="raison-cle">Le prix et la négociation</span>
-        <h3>Un prix tenu, objet par objet</h3>
-        <p>
-          Le prix est estimé pour cet objet-là, pas pour sa catégorie, et tu fixes un
-          prix plancher que rien ne franchit, même automatiquement. Une offre trop
-          basse reçoit une contre-proposition plutôt qu'un silence, et un objet qui
-          n'intéresse personne au bout d'un moment te le dit, au lieu de dormir en
-          ligne pendant six mois.
-        </p>
+        <p>L'annonce part tout de suite sur les trois plateformes, et l'acheteur qui
+           écrit a une réponse sans attendre.</p>
       </article>
     </div>
   </section>

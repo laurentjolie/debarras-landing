@@ -32,17 +32,22 @@ test('11198 : accroche et bouton d\'accès, dans cet ordre, dans la colonne text
   const h1 = texte.indexOf('<h1 class="titrage">Tes affaires se vendent <em>pendant que tu fais autre chose.</em></h1>');
   // Ticket 15070 (07/11/2026, audit 14289 changement 1) : on commence, on ne demande plus d'accès.
   const bouton = texte.indexOf('<a class="bouton bouton--large" href="#acces">Commencer avec une photo</a>');
-  const preuve = texte.indexOf('<p class="preuve">');
-  assert.ok(h1 >= 0 && bouton > h1 && preuve > bouton, 'titre, puis bouton, puis preuve');
+    assert.ok(h1 >= 0 && bouton > h1, 'titre, puis bouton');
   assert.match(texte, /Ton code arrive par courriel\./);
 });
 
-test('11198 : la preuve est chiffrée et datée', () => {
+// Ticket 19771 (06/12/2026, décision landing-passe-2026-12-06) : la ligne de chiffres
+// datée est retirée du haut de site ; la commission se dit dans « Ce que ça coûte ».
+test('19771 : plus de ligne de chiffres ni de date de relevé dans le haut de site', () => {
   const b = bloc();
-  assert.match(b, /<b>\d+ objets vendus depuis le 1er septembre<\/b>/);
-  assert.match(b, /vendus en \d+ jours en médiane ·/); // « après leur validation » retiré, ticket 15070
-  assert.match(b, /commission 5 %, rien si ça ne part pas\./);
-  assert.match(b, /<small>Chiffres relevés le \d{1,2}(?:er)? (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) 20\d\d\.<\/small>/);
+  assert.ok(!b.includes('class="preuve"'));
+  assert.doesNotMatch(HTML, /objets vendus depuis le 1er septembre|Chiffres relevés le/);
+  assert.match(HTML, /Commission de 5 %/);
+});
+
+test('19771 : une seule section de trois cartes, pas de « Pourquoi ça marche »', () => {
+  assert.equal(HTML.split('<article class="promesse">').length - 1, 3);
+  assert.ok(!HTML.includes('Pourquoi ça marche') && !HTML.includes('class="raison'));
 });
 
 test('13149 : le haut de site ne montre plus d\'écran de reversement, ni sa colonne', () => {

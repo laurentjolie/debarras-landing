@@ -8,7 +8,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { reecrire } from '../outils/relever-preuve.mjs';
 
 const DEPOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const HTML = fs.readFileSync(path.join(DEPOT, 'index.html'), 'utf8');
@@ -53,7 +52,6 @@ test('15070.5 le premier écran dit ce que c\'est, sans promesse d\'argent ; la 
   assert.match(haut, /Débarras est une application\./);
   assert.doesNotMatch(haut, /tu touches l'argent/);
   assert.doesNotMatch(HTML, /après leur validation/);
-  assert.match(reecrire(HTML, { vendus: 30, mediane: 20, date: '2026-12-01' }), /vendus en 20 jours en médiane ·/);
 });
 
 // Le libellé du bouton de fin (un peu plus de 39 caractères) dépasse un écran de
