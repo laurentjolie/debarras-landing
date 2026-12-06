@@ -35,9 +35,20 @@ test('19279.2 : la comparaison et « 0 € si rien ne se vend »', () => {
   assert.match(bloc, /0 € si rien ne se vend/);
 });
 
-test('19279.3 : ni note ni avis sans source, ni hébergement au domicile', () => {
+test('19279.3 : ni note ni schéma d\'avis, ni hébergement au domicile', () => {
   const page = texte(HTML.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '').replace(/<!--[\s\S]*?-->/g, ''));
   assert.doesNotMatch(HTML, /aggregateRating|"@type":\s*"Review"/);
   assert.doesNotMatch(page, /★|\d[,.]\d\s*\/\s*5/);
   assert.doesNotMatch(page, /domicile|chez (nous|moi|Laurent)/i);
+});
+
+// Ticket 19284 (06/12/2026) : un seul avis réel, nommé avec accord écrit
+// (ligne avis-landing du registre des retours, 05/12/2026, Blaise). Texte
+// exact, prénom seul, aucune note.
+test('19284.1 : un seul avis, texte exact de Blaise, sans note', () => {
+  const m = [...HTML.matchAll(/<blockquote>([\s\S]*?)<\/blockquote>/g)];
+  assert.equal(m.length, 1);
+  const t = texte(m[0][1]);
+  assert.match(t, /« Une super application, efficace et très simple d'utilisation, étonnant que Debarras n'existe pas déjà ! »/);
+  assert.match(t, /Blaise, déposant, 5 décembre 2026/);
 });

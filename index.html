@@ -237,6 +237,9 @@
     color: var(--or-texte);
   }
   .prix-bloc p { color: var(--texte-doux); max-width: 52ch; }
+  .avis-bloc blockquote { margin: 12px 0 0; max-width: 52ch; }
+  .avis-bloc blockquote p { color: var(--texte-doux); margin: 0 0 8px; }
+  .avis-bloc footer { font-size: 14px; color: var(--texte-doux); }
 
   /* ── Questions ─────────────────────────────────────────────────────── */
   .question { border-top: 1px solid var(--bord); padding: 20px 0; display: grid; gap: 6px; }
@@ -619,6 +622,16 @@
       <p>
         Pas d'abonnement, pas de frais de dépôt ni de retrait. <b>0 € si rien ne se vend.</b>
       </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="avis-bloc">
+      <span class="etiquette">Ce qu'en dit un déposant</span>
+      <blockquote>
+        <p>« Une super application, efficace et très simple d'utilisation, étonnant que Debarras n'existe pas déjà ! »</p>
+        <footer>Blaise, déposant, 5 décembre 2026</footer>
+      </blockquote>
     </div>
   </section>
 
