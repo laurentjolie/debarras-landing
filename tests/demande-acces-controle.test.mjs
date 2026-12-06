@@ -310,8 +310,8 @@ test('aucun champ autre que l\'e-mail et la case des conditions n\'est required 
 test('ticket 10680 : le formulaire ne demande plus nom, téléphone ni adresse postale', () => {
   const noms = [...HTML.matchAll(/<(?:input|select|textarea)\b[^>]*\bname="([^"]+)"/g)].map(m => m[1]);
   // provenance_qui : la ligne « de la part de qui » du ticket 11859, jointe à provenance à l'envoi.
-  // execution_anticipee : la case facultative de demande expresse du ticket 15457 (CGU 1.1 art. 9).
-  assert.deepEqual(noms.sort(), ['champ_b7', 'conditions', 'email', 'execution_anticipee', 'prenom', 'provenance', 'provenance_qui'].sort());
+  // La case execution_anticipee (15457) est retiree (19716) : la demande expresse est une phrase des conditions.
+  assert.deepEqual(noms.sort(), ['champ_b7', 'conditions', 'email', 'prenom', 'provenance', 'provenance_qui'].sort());
 });
 
 test('formulaire court (Laurent, 30/11/2026) : ni « combien d\'objets » ni « ce que tu as chez toi » ; provenance reste en pastilles de 44 px', () => {

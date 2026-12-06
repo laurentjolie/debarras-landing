@@ -781,20 +781,8 @@
               <span>J'ai lu et j'accepte les
                 <a href="https://app.debarras.app/conditions" target="_blank" rel="noopener">conditions d'utilisation</a>
                 et la
-                <a href="https://app.debarras.app/confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</span>
-            </label>
-          </div>
-
-          <!-- La demande expresse (CGU 1.1 art. 9, ticket 15457, 09/11/2026) :
-               case distincte de celle des conditions, FACULTATIVE, jamais
-               précochée, jamais required. Cochée, le POST envoie
-               execution_anticipee: true et le serveur date la demande ;
-               sinon la publication automatique attend la fin des 14 jours. -->
-          <div class="champ champ-conditions" data-champ="execution_anticipee">
-            <label for="f-execution-anticipee">
-              <input id="f-execution-anticipee" name="execution_anticipee" type="checkbox">
-              <span>Je demande que mes objets puissent être publiés avant la fin de mon délai de rétractation
-                <span class="aide">Sans cette case, la publication automatique attend la fin des 14 jours ; « Publier maintenant » reste possible.</span></span>
+                <a href="https://app.debarras.app/confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.
+                <span class="aide">Je demande que mes objets soient publiés sans attendre la fin de mon délai de rétractation de 14 jours.</span></span>
             </label>
           </div>
 
@@ -1146,7 +1134,6 @@
     // personne a écrit.
     repliTexte.textContent = 'À : ' + DESTINATAIRE + '\nObjet : ' + sujet + '\n\n' + corps;
 
-    var caseExpresse = form.elements['execution_anticipee'];
     var corpsDemande = {
       prenom: prenom, email: email, volume: volume, quoi: quoi, provenance: provenance,
       champ_b7: valeur('champ_b7'),      // le piège : vide chez un humain
@@ -1160,8 +1147,6 @@
       conditions_acceptees: true,
       conditions_version: CONDITIONS_VERSION
     };
-    // Le booléen seul, et seulement si la case est cochée : absente, elle n'envoie rien.
-    if (caseExpresse && caseExpresse.checked) corpsDemande.execution_anticipee = true;
     envoyer(corpsDemande);
   });
 

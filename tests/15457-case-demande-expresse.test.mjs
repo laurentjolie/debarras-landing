@@ -10,14 +10,12 @@ const DEPOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const HTML = fs.readFileSync(path.join(DEPOT, 'index.html'), 'utf8');
 const SCRIPT = HTML.match(/<script>\n([\s\S]*?)\n<\/script>/)[1];
 
-test('15457.L1 la case existe, facultative, non precochee, texte exact, cible 40 px', () => {
-  const bloc = HTML.match(/<div class="champ champ-conditions" data-champ="execution_anticipee">[\s\S]*?<\/label>/)[0];
-  const input = bloc.match(/<input[^>]*>/)[0];
-  assert.match(input, /name="execution_anticipee"/);
-  assert.match(input, /type="checkbox"/);
-  assert.doesNotMatch(input, /required|checked/);
-  assert.ok(bloc.includes('Je demande que mes objets puissent être publiés avant la fin de mon délai de rétractation'));
-  assert.match(bloc, /attend la fin des 14 jours/);
+test('15457.L1 (19716) plus de case a part : la demande expresse est une phrase de l\'acceptation des conditions', () => {
+  assert.doesNotMatch(HTML, /name="execution_anticipee"/);
+  assert.doesNotMatch(HTML, /data-champ="execution_anticipee"/);
+  const bloc = HTML.match(/<div class="champ champ-conditions" data-champ="conditions">[\s\S]*?<\/label>/)[0];
+  assert.match(bloc, /name="conditions" type="checkbox" required/);
+  assert.ok(bloc.includes('Je demande que mes objets soient publiés sans attendre la fin de mon délai de rétractation de 14 jours'));
   assert.match(HTML, /\.champ-conditions label \{[^}]*min-height: 44px/);
 });
 
@@ -42,12 +40,8 @@ async function contexte(expresse) {
   return JSON.parse(appels[0].opts.body);
 }
 
-test('15457.L2 cochee : execution_anticipee: true part avec la demande', async () => {
-  assert.equal((await contexte(true)).execution_anticipee, true);
-});
-
-test('15457.L3 non cochee : le champ n\'est pas envoye et la demande part quand meme', async () => {
-  const corps = await contexte(false);
+test('15457.L2 (19716) le POST n\'envoie plus execution_anticipee, meme si un ancien champ existait', async () => {
+  const corps = await contexte(true);
   assert.equal('execution_anticipee' in corps, false);
   assert.equal(corps.conditions_acceptees, true);
 });
