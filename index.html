@@ -15,6 +15,10 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://debarras.app/">
 <meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 
 <style>
   /* ── LES JETONS SONT CEUX DE L'APPLICATION, repris tels quels de
@@ -114,7 +118,9 @@
     font-weight: 800; font-size: 19px; letter-spacing: -0.03em;
     color: var(--texte); text-decoration: none;
   }
-  .marque span { color: var(--or-texte); }
+  /* Logotype variante C (ticket 19735, décision logo-debarras-variante-c) : il remplace le texte « débarras.app ». */
+  .marque { display: inline-flex; align-items: center; line-height: 0; }
+  .marque img { display: block; height: 30px; width: auto; }
 
   /* Le bouton est celui de l'app : fond doré, texte NOIR, 700, rayon 12.
      Attention : dans l'app le texte du bouton valait var(--fond), qui était le
@@ -394,7 +400,7 @@
 <div id="vue-landing">
 <div class="enveloppe">
   <nav class="barre">
-    <a class="marque" href="#">débarras<span>.app</span></a>
+    <a class="marque" href="#"><img src="logotype.svg" alt="Débarras" width="111" height="30"></a>
     <span class="nav-droite">
       <a class="lien-nav" href="equipe.html">L'équipe</a>
       <a class="lien-nav lien-compte" href="https://app.debarras.app">J'ai déjà un compte</a>
@@ -646,7 +652,7 @@
 <div id="vue-acces">
   <div class="enveloppe">
     <nav class="barre">
-      <a class="marque" href="#">débarras<span>.app</span></a>
+      <a class="marque" href="#"><img src="logotype.svg" alt="Débarras" width="111" height="30"></a>
       <a class="lien-nav lien-compte" href="https://app.debarras.app">J'ai déjà un compte</a>
     </nav>
     <div class="form-page">
