@@ -384,6 +384,17 @@
      qui l'accompagnait est retiré, contraire à D-2026-10-26-a (tests/sans-mandat). ── */
   .ouverture--preuve .texte { display: grid; gap: 20px; }
   .ouverture--preuve h1 { max-width: 15ch; font-size: clamp(36px, 5.2vw, 62px); }
+
+  /* Estimation sans compte (ticket 20376) : une photo, un prix, « Déposer cet objet ». */
+  .estimation { display: grid; gap: 14px; max-width: 520px; }
+  .estimation input[type=file] { font: inherit; padding: 12px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--carte); }
+  .estimation .bouton[disabled] { opacity: .6; cursor: progress; }
+  .estimation-etat { font-size: .95rem; color: var(--texte-doux); min-height: 1.4em; }
+  .estimation-etat--erreur { color: var(--rouge); }
+  .estimation-resultat[hidden] { display: none; }
+  .estimation-resultat { display: grid; gap: 10px; padding: 20px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--carte); }
+  .estimation-prix { font-size: clamp(28px, 4vw, 40px); font-weight: 700; margin: 0; }
+  .estimation-ligne { margin: 0; color: var(--texte-doux); }
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Service","name":"débarras.app","url":"https://debarras.app/",
@@ -424,7 +435,25 @@
     </div>
   </header>
 
-  <section class="section section--haut">
+  <section class="section section--haut" id="estimation">
+    <div class="titre">
+      <span class="etiquette">Sans compte</span>
+      <h2 class="titrage">Combien vaut ton objet ?</h2>
+    </div>
+    <form class="estimation" id="form-estimation" novalidate>
+      <label for="f-estimation-photo">Une photo de l'objet (JPEG, PNG ou WebP, 3 Mo au plus)</label>
+      <input id="f-estimation-photo" type="file" accept="image/jpeg,image/png,image/webp">
+      <button class="bouton" type="submit" id="btn-estimation">Estimer cet objet</button>
+      <p class="estimation-etat" id="estimation-etat" role="status" aria-live="polite"></p>
+      <div class="estimation-resultat" id="estimation-resultat" hidden>
+        <p class="estimation-prix" id="estimation-prix"></p>
+        <p class="estimation-ligne" id="estimation-ligne"></p>
+        <a class="bouton bouton--large" id="estimation-deposer" href="#acces">Déposer cet objet</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="section">
     <div class="titre">
       <span class="etiquette">Pourquoi passer par nous</span>
       <h2 class="titrage">Trois choses changent quand tu ne vends plus seul.</h2>
@@ -844,6 +873,58 @@
   // deplacement que API ci-dessus : voir HEBERGEMENT.md.
   var API_VISITES = 'https://app.debarras.app/api/visite-landing';
   var DELAI_MAX = 15000;   // au-delà, on rend la main plutôt que de laisser « Envoi… »
+
+  // ── Estimation sans compte (ticket 20376). La route existe côté application
+  //    (POST /api/estimation) ; la page n'envoie qu'une photo et affiche le prix
+  //    et sa ligne. « Déposer cet objet » mène à l'inscription avec le jeton `id`
+  //    dans l'adresse (?id=...#acces) ; la reprise de la photo est côté application.
+  var API_ESTIMATION = 'https://app.debarras.app/api/estimation';
+  (function () {
+    var f = document.getElementById('form-estimation');
+    if (!f || !window.fetch || !window.FileReader) return;
+    var champ = document.getElementById('f-estimation-photo');
+    var btn = document.getElementById('btn-estimation');
+    var etat = document.getElementById('estimation-etat');
+    var res = document.getElementById('estimation-resultat');
+    function dire(t, erreur) { etat.textContent = t; etat.className = 'estimation-etat' + (erreur ? ' estimation-etat--erreur' : ''); }
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      res.hidden = true;
+      var fichier = champ.files && champ.files[0];
+      if (!fichier) { dire('Choisis d’abord une photo.', true); return; }
+      if (fichier.size > 3 * 1024 * 1024) { dire('Photo trop lourde (3 Mo au plus).', true); return; }
+      btn.disabled = true; dire('Estimation en cours…');
+      var lecteur = new FileReader();
+      lecteur.onerror = function () { btn.disabled = false; dire('Photo illisible.', true); };
+      lecteur.onload = function () {
+        var ctl = window.AbortController ? new AbortController() : null;
+        var minut = setTimeout(function () { if (ctl) ctl.abort(); }, 130000);
+        fetch(API_ESTIMATION, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ photo: lecteur.result }),
+          signal: ctl ? ctl.signal : undefined
+        }).then(function (r) {
+          return r.json().then(function (j) { return { ok: r.ok, j: j }; }, function () { return { ok: false, j: {} }; });
+        }).then(function (o) {
+          clearTimeout(minut); btn.disabled = false;
+          if (!o.ok || !o.j || typeof o.j.prix !== 'number' || !o.j.id) {
+            dire((o.j && (o.j.erreur || o.j.error || o.j.message)) || 'L’estimation n’a pas pu se faire. Réessaie dans un instant.', true);
+            return;
+          }
+          dire('');
+          document.getElementById('estimation-prix').textContent = 'Autour de ' + o.j.prix + ' €';
+          document.getElementById('estimation-ligne').textContent = o.j.ligne || '';
+          document.getElementById('estimation-deposer').setAttribute('href', '?id=' + encodeURIComponent(o.j.id) + '#acces');
+          res.hidden = false;
+        }).catch(function () {
+          clearTimeout(minut); btn.disabled = false;
+          dire('L’estimation n’a pas pu se faire. Réessaie dans un instant.', true);
+        });
+      };
+      lecteur.readAsDataURL(fichier);
+    });
+  })();
 
   // ── Routage par ancre. Deux vues dans une page : pas de second dépôt à
   //    maintenir, et le retour arrière du navigateur fonctionne tout seul.
