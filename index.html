@@ -169,6 +169,8 @@
     background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon);
     padding: 22px 20px 24px; display: grid; gap: 9px; align-content: start;
   }
+  .etape-capture { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: top;
+    border: 1px solid var(--bord); border-radius: calc(var(--rayon) - 4px); background: var(--carte); margin-bottom: 4px; }
   .etape .rang { font-size: 0.75rem; font-weight: 700; color: var(--or-texte); letter-spacing: .1em; }
   .etape h3 { font-size: 1.1rem; font-weight: 600; }
   .etape p { color: var(--texte-doux); font-size: 0.95rem; }
@@ -484,6 +486,7 @@
     </div>
     <div class="etapes">
       <article class="etape etape--toi">
+        <img class="etape-capture" src="captures/etape-01.webp" width="468" height="585" loading="lazy" alt="Écran de l'app : « Prends ton objet en photo », avec les boutons pour prendre la photo ou la choisir dans la galerie">
         <span class="rang">01</span>
         <h3>Tu prends la photo</h3>
         <p>Depuis ton téléphone, dans ton salon, sans studio ni fond blanc. On te dit
@@ -491,6 +494,7 @@
         <span class="duree">Une dizaine de secondes par objet</span>
       </article>
       <article class="etape">
+        <img class="etape-capture" src="captures/etape-02.webp" width="468" height="585" loading="lazy" alt="Écran de l'app : la fiche rédigée d'une veste en jean, avec son titre et sa description">
         <span class="rang">02</span>
         <h3>On rédige et on publie</h3>
         <p>Titre, description, catégorie, état, prix, prix plancher. L'annonce part sur
@@ -498,6 +502,7 @@
         <span class="duree">Tu n'as rien à faire à cette étape</span>
       </article>
       <article class="etape etape--toi">
+        <img class="etape-capture" src="captures/etape-03.webp" width="468" height="585" loading="lazy" alt="Écran de l'app : le bon d'envoi Mondial Relay avec son QR code, version démonstration">
         <span class="rang">03</span>
         <h3>Tu déposes le colis</h3>
         <p>Par défaut, tout part par la poste (la main propre est possible si tu
@@ -507,6 +512,7 @@
         <span class="duree">Trois jours en général, et on te le rappelle</span>
       </article>
       <article class="etape">
+        <img class="etape-capture" src="captures/etape-04.webp" width="468" height="585" loading="lazy" alt="Écran de l'app : l'onglet Terminés, avec le total reçu et une lampe vendue 38 euros">
         <span class="rang">04</span>
         <h3>Tu es payé</h3>
         <p>On répond aux acheteurs, on tient les négociations au-dessus de ton prix
