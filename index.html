@@ -885,6 +885,15 @@
   //    et sa ligne. « Déposer cet objet » mène à l'inscription avec le jeton `id`
   //    dans l'adresse (?id=...#acces) ; la reprise de la photo est côté application.
   var API_ESTIMATION = 'https://app.debarras.app/api/estimation';
+  // Ticket 21453 : le jeton de la photo (32 hexadécimaux) suit jusqu'à la demande
+  //    d'accès, qu'on arrive par le clic « Déposer cet objet » (même page) ou
+  //    directement par /?id=<jeton>#acces. Invalide ou absent : le champ est omis.
+  var ESTIMATION_ID = '';
+  function jetonEstimation(v) { return /^[0-9a-f]{32}$/.test(v || '') ? v : ''; }
+  try {
+    var mj = window.location.search.match(/[?&]id=([^&#]*)/);
+    if (mj) ESTIMATION_ID = jetonEstimation(decodeURIComponent(mj[1]));
+  } catch (e) { ESTIMATION_ID = ''; }
   (function () {
     var f = document.getElementById('form-estimation');
     if (!f || !window.fetch || !window.FileReader) return;
@@ -922,6 +931,7 @@
           document.getElementById('estimation-prix').textContent = 'Autour de ' + o.j.prix + ' €';
           document.getElementById('estimation-ligne').textContent = o.j.ligne || '';
           document.getElementById('estimation-deposer').setAttribute('href', '?id=' + encodeURIComponent(o.j.id) + '#acces');
+          ESTIMATION_ID = jetonEstimation(String(o.j.id));
           res.hidden = false;
         }).catch(function () {
           clearTimeout(minut); btn.disabled = false;
@@ -1181,6 +1191,7 @@
       conditions_acceptees: true,
       conditions_version: CONDITIONS_VERSION
     };
+    if (ESTIMATION_ID) corpsDemande.estimation_id = ESTIMATION_ID;
     envoyer(corpsDemande);
   });
 
