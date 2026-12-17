@@ -209,6 +209,51 @@
   .objet h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; }
   .objet .prix { font-size: 0.95rem; color: var(--texte-tres-doux); }
   .objet .prix b { font-weight: 700; color: var(--texte); font-size: 1.05rem; }
+  /* ── Carrousel des ventes (ticket 21934) ────────────────────────────── */
+  .carrousel { position: relative; }
+  .carrousel-piste {
+    display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch; scrollbar-width: thin; padding: 2px 2px 12px;
+    overscroll-behavior-x: contain;
+  }
+  .carrousel-piste:focus-visible { outline: 2px solid var(--or-texte); outline-offset: 2px; border-radius: var(--rayon); }
+  .vente {
+    flex: 0 0 min(240px, 68vw); scroll-snap-align: start;
+    background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); overflow: hidden;
+    display: grid; grid-template-rows: auto 1fr;
+  }
+  .vente img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: var(--carte2); }
+  .vente-corps { padding: 14px 16px 16px; display: grid; gap: 8px; align-content: start; }
+  .vente-corps .puce { justify-self: start; }
+  .vente h3 { font-size: 0.92rem; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .vente .prix { font-size: 0.95rem; color: var(--texte-tres-doux); }
+  .vente .prix b { font-weight: 700; color: var(--texte); font-size: 1.15rem; }
+  .carrousel-fleche {
+    position: absolute; top: 38%; z-index: 2; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--bord); background: var(--carte); color: var(--texte); font-size: 26px; line-height: 1;
+    cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: none; align-items: center; justify-content: center; padding: 0 0 3px;
+  }
+  .carrousel-fleche:hover { border-color: var(--or); }
+  .carrousel-fleche[disabled] { opacity: .35; cursor: default; }
+  .carrousel-fleche--prec { left: 6px; }
+  .carrousel-fleche--suiv { right: 6px; }
+  @media (min-width: 701px) { .carrousel-fleche { display: flex; } }
+
+  /* ── Zone de dépôt de la photo à estimer (ticket 21934) ─────────────── */
+  .depot {
+    position: relative; display: grid; justify-items: center; gap: 8px; text-align: center;
+    padding: 26px 18px; border: 2px dashed var(--bord); border-radius: var(--rayon); background: var(--carte);
+    cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .depot:hover, .depot--survol { border-color: var(--or); background: var(--carte2); }
+  .depot:focus-within { outline: 2px solid var(--or-texte); outline-offset: 2px; }
+  .estimation .depot input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: 0; }
+  .depot svg { width: 44px; height: 44px; color: var(--or-texte); }
+  .depot-titre { font-weight: 700; font-size: 1.05rem; }
+  .depot-aide { font-size: .88rem; color: var(--texte-doux); max-width: 38ch; }
+  .depot-apercu { max-width: 100%; max-height: 220px; border-radius: var(--rayon-sm); object-fit: contain; }
+  .depot-apercu[hidden], .depot--prise svg { display: none; }
+  .depot-nom { font-size: .85rem; color: var(--texte-doux); word-break: break-all; }
   .etal-note { margin-top: 16px; font-size: 0.85rem; color: var(--texte-tres-doux); max-width: 62ch; }
 
   /* ── Ce que tu ne fais plus ────────────────────────────────────────── */
@@ -443,8 +488,14 @@
       <h2 class="titrage">Combien vaut ton objet ?</h2>
     </div>
     <form class="estimation" id="form-estimation" novalidate>
-      <label for="f-estimation-photo">Une photo de l'objet (JPEG, PNG ou WebP, 3 Mo au plus)</label>
-      <input id="f-estimation-photo" type="file" accept="image/jpeg,image/png,image/webp">
+      <label class="depot" id="depot" for="f-estimation-photo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>
+        <img class="depot-apercu" id="depot-apercu" alt="Aperçu de la photo choisie" hidden>
+        <span class="depot-titre" id="depot-titre">Prends ou choisis une photo</span>
+        <span class="depot-aide">JPEG, PNG ou WebP, 3 Mo au plus. Sur ordinateur, glisse-la ici.</span>
+        <span class="depot-nom" id="depot-nom"></span>
+        <input id="f-estimation-photo" type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
       <button class="bouton" type="submit" id="btn-estimation">Estimer cet objet</button>
       <p class="estimation-etat" id="estimation-etat" role="status" aria-live="polite"></p>
       <div class="estimation-resultat" id="estimation-resultat" hidden>
@@ -533,46 +584,210 @@
       <span class="etiquette">Ce qui est passé par là</span>
       <h2 class="titrage">De vrais objets, de vrais prix.</h2>
     </div>
-    <!-- Prix obtenus lus dans data/debarras.sqlite, vue v_ventes (07/11/2026) ;
-         nombre d'objets : lignes de c_lots le même jour. À relire à chaque changement. -->
-    <div class="etal">
-      <article class="objet">
-        <div class="haut">
-          <div class="plateformes"><span class="puce">Vinted</span></div>
-          <span class="pastille pastille--vendu">Vendu</span>
-        </div>
-        <h3>Tente de jeu enfant Moulin Roty thème jungle, avec son sac de rangement</h3>
-        <p class="prix mono">Partie à <b>20 €</b></p>
-      </article>
-      <article class="objet">
-        <div class="haut">
-          <div class="plateformes"><span class="puce">Vinted</span></div>
-          <span class="pastille pastille--vendu">Vendu</span>
-        </div>
-        <h3>LEGO Duplo 10973 Animaux sauvages d'Amérique du Sud, complet</h3>
-        <p class="prix mono">Parti à <b>18 €</b></p>
-      </article>
-      <article class="objet">
-        <div class="haut">
-          <div class="plateformes"><span class="puce">leboncoin</span></div>
-          <span class="pastille pastille--vendu">Vendu</span>
-        </div>
-        <h3>Garage parking en bois Hape, 4 niveaux, avec ascenseur et hélicoptère</h3>
-        <p class="prix mono">Parti à <b>20 €</b></p>
-      </article>
-      <article class="objet">
-        <div class="haut">
-          <div class="plateformes"><span class="puce">leboncoin</span></div>
-          <span class="pastille pastille--vendu">Vendu</span>
-        </div>
-        <h3>Dracaufeu Charizard 4/102, Set de Base Wizards, gradée PCA</h3>
-        <p class="prix mono">Partie à <b>360 €</b></p>
-      </article>
+    <!-- CARROUSEL-DEBUT : écrit par outils/generer-carrousel.mjs depuis ventes-carrousel.json (ventes finalisées, prix réellement obtenus) -->
+    <div class="carrousel">
+      <button type="button" id="carrousel-prec" class="carrousel-fleche carrousel-fleche--prec" aria-label="Objets précédents">‹</button>
+      <div class="carrousel-piste" id="carrousel-piste" role="region" aria-label="Objets vendus" tabindex="0">
+        <article class="vente" data-vente="120000">
+          <img src="ventes/120.webp" width="400" height="500" loading="lazy" decoding="async" alt="Dracaufeu Charizard 4/102 Set de Base Wizards FR PCA 2 | Base Set Unlimited">
+          <div class="vente-corps">
+            <span class="puce">leboncoin</span>
+            <h3>Dracaufeu Charizard 4/102 Set de Base Wizards FR PCA 2 | Base Set Unlimited</h3>
+            <p class="prix mono">Vendu <b>360 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164058">
+          <img src="ventes/197.webp" width="400" height="500" loading="lazy" decoding="async" alt="Caméscope Panasonic HX-WA10 Full HD avec carte microSD 64 Go">
+          <div class="vente-corps">
+            <span class="puce">Vinted</span>
+            <h3>Caméscope Panasonic HX-WA10 Full HD avec carte microSD 64 Go</h3>
+            <p class="prix mono">Vendu <b>70 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164030">
+          <img src="ventes/227.webp" width="400" height="500" loading="lazy" decoding="async" alt="Adaptateur Apple Thunderbolt 2 vers FireWire 800, blanc">
+          <div class="vente-corps">
+            <span class="puce">leboncoin</span>
+            <h3>Adaptateur Apple Thunderbolt 2 vers FireWire 800, blanc</h3>
+            <p class="prix mono">Vendu <b>55 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="137000">
+          <img src="ventes/137.webp" width="400" height="500" loading="lazy" decoding="async" alt="Flash cobra Pentax AF-360FGZ, synchronisation sans fil P-TTL">
+          <div class="vente-corps">
+            <span class="puce">leboncoin</span>
+            <h3>Flash cobra Pentax AF-360FGZ, synchronisation sans fil P-TTL</h3>
+            <p class="prix mono">Vendu <b>50 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164055">
+          <img src="ventes/304.webp" width="400" height="500" loading="lazy" decoding="async" alt="Montre Casio Edifice Wave Ceptor radio-pilotée, Tough Solar, bracelet acier">
+          <div class="vente-corps">
+            <span class="puce">leboncoin</span>
+            <h3>Montre Casio Edifice Wave Ceptor radio-pilotée, Tough Solar, bracelet acier</h3>
+            <p class="prix mono">Vendu <b>45 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="3000">
+          <img src="ventes/3.webp" width="400" height="500" loading="lazy" decoding="async" alt="Skateboard Bart Simpson &quot;Vehicle of Destruction&quot; – licence officielle The Simpsons – années 1990">
+          <div class="vente-corps">
+            <span class="puce">leboncoin</span>
+            <h3>Skateboard Bart Simpson &quot;Vehicle of Destruction&quot; – licence officielle The Simpsons – années 1990</h3>
+            <p class="prix mono">Vendu <b>40 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164057">
+          <img src="ventes/310.webp" width="400" height="500" loading="lazy" decoding="async" alt="Siège vélo avant enfant Urban Iki, 9 à 15 kg, neuf">
+          <div class="vente-corps">
+            <span class="puce">Vinted</span>
+            <h3>Siège vélo avant enfant Urban Iki, 9 à 15 kg, neuf</h3>
+            <p class="prix mono">Vendu <b>35 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164044">
+          <img src="ventes/270.webp" width="400" height="500" loading="lazy" decoding="async" alt="Pull col rond Asphalte femme rouge taille S, 100 % laine mérinos">
+          <div class="vente-corps">
+            <span class="puce">Vinted</span>
+            <h3>Pull col rond Asphalte femme rouge taille S, 100 % laine mérinos</h3>
+            <p class="prix mono">Vendu <b>25 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164070">
+          <img src="ventes/367.webp" width="400" height="500" loading="lazy" decoding="async" alt="Bottines montantes Tamaris bleu marine fourrées, pointure 42">
+          <div class="vente-corps">
+            <span class="puce">Vinted</span>
+            <h3>Bottines montantes Tamaris bleu marine fourrées, pointure 42</h3>
+            <p class="prix mono">Vendu <b>22,88 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164031">
+          <img src="ventes/208.webp" width="400" height="500" loading="lazy" decoding="async" alt="Chemise Superdry Vintage Tailored Oxford homme taille L, bleu marine à micro-pois">
+          <div class="vente-corps">
+            <span class="puce">leboncoin</span>
+            <h3>Chemise Superdry Vintage Tailored Oxford homme taille L, bleu marine à micro-pois</h3>
+            <p class="prix mono">Vendu <b>14,40 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164056">
+          <img src="ventes/319.webp" width="400" height="500" loading="lazy" decoding="async" alt="Poncho Caroll Cachemire rose pâle, taille unique">
+          <div class="vente-corps">
+            <span class="puce">leboncoin</span>
+            <h3>Poncho Caroll Cachemire rose pâle, taille unique</h3>
+            <p class="prix mono">Vendu <b>20 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164071">
+          <img src="ventes/320.webp" width="400" height="500" loading="lazy" decoding="async" alt="Gilet long femme en maille bleu marine, bords frangés et ceinture">
+          <div class="vente-corps">
+            <span class="puce">Vinted</span>
+            <h3>Gilet long femme en maille bleu marine, bords frangés et ceinture</h3>
+            <p class="prix mono">Vendu <b>8 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164062">
+          <img src="ventes/251.webp" width="400" height="500" loading="lazy" decoding="async" alt="Lot de 48 bougies parfumées fleur de coton">
+          <div class="vente-corps">
+            <span class="puce">leboncoin</span>
+            <h3>Lot de 48 bougies parfumées fleur de coton</h3>
+            <p class="prix mono">Vendu <b>30 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164008">
+          <img src="ventes/136.webp" width="400" height="500" loading="lazy" decoding="async" alt="Tente de jeu enfant Moulin Roty thème jungle avec sac de rangement">
+          <div class="vente-corps">
+            <span class="puce">Vinted</span>
+            <h3>Tente de jeu enfant Moulin Roty thème jungle avec sac de rangement</h3>
+            <p class="prix mono">Vendu <b>20 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="8000">
+          <img src="ventes/8.webp" width="400" height="500" loading="lazy" decoding="async" alt="Papillon naturel incrusté en résine transparente">
+          <div class="vente-corps">
+            <span class="puce">Vinted</span>
+            <h3>Papillon naturel incrusté en résine transparente</h3>
+            <p class="prix mono">Vendu <b>12 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164039">
+          <img src="ventes/249.webp" width="400" height="500" loading="lazy" decoding="async" alt="Lot de 24 bougies cylindriques Starpak jaunes, 60 x 115 mm, dont 5 neuves">
+          <div class="vente-corps">
+            <span class="puce">Vinted</span>
+            <h3>Lot de 24 bougies cylindriques Starpak jaunes, 60 x 115 mm, dont 5 neuves</h3>
+            <p class="prix mono">Vendu <b>10 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164015">
+          <img src="ventes/126.webp" width="400" height="500" loading="lazy" decoding="async" alt="Boîte à déjeuner Monbento motif ginkgo bleue — avec sangle">
+          <div class="vente-corps">
+            <span class="puce">Vinted</span>
+            <h3>Boîte à déjeuner Monbento motif ginkgo bleue — avec sangle</h3>
+            <p class="prix mono">Vendu <b>9 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164010">
+          <img src="ventes/129.webp" width="400" height="500" loading="lazy" decoding="async" alt="Jeu HABA Puste Kuchen – Le Gâteau d'Anniversaire – complet">
+          <div class="vente-corps">
+            <span class="puce">Vinted</span>
+            <h3>Jeu HABA Puste Kuchen – Le Gâteau d'Anniversaire – complet</h3>
+            <p class="prix mono">Vendu <b>5 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164052">
+          <img src="ventes/307.webp" width="400" height="500" loading="lazy" decoding="async" alt="Lot de 3 serrures à encastrer avec 2 clés">
+          <div class="vente-corps">
+            <span class="puce">eBay</span>
+            <h3>Lot de 3 serrures à encastrer avec 2 clés</h3>
+            <p class="prix mono">Vendu <b>13,86 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164061">
+          <img src="ventes/282.webp" width="400" height="500" loading="lazy" decoding="async" alt="Blu-ray Les Crimes du futur, David Cronenberg, édition Metropolitan">
+          <div class="vente-corps">
+            <span class="puce">eBay</span>
+            <h3>Blu-ray Les Crimes du futur, David Cronenberg, édition Metropolitan</h3>
+            <p class="prix mono">Vendu <b>7,53 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164045">
+          <img src="ventes/283.webp" width="400" height="500" loading="lazy" decoding="async" alt="Blu-ray Les Veuves (Widows), film de Steve McQueen">
+          <div class="vente-corps">
+            <span class="puce">leboncoin</span>
+            <h3>Blu-ray Les Veuves (Widows), film de Steve McQueen</h3>
+            <p class="prix mono">Vendu <b>4 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164060">
+          <img src="ventes/296.webp" width="400" height="500" loading="lazy" decoding="async" alt="Blu-ray Le Juge avec Robert Downey Jr. et Robert Duvall">
+          <div class="vente-corps">
+            <span class="puce">Vinted</span>
+            <h3>Blu-ray Le Juge avec Robert Downey Jr. et Robert Duvall</h3>
+            <p class="prix mono">Vendu <b>3,50 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164035">
+          <img src="ventes/230.webp" width="400" height="500" loading="lazy" decoding="async" alt="Adaptateur de voyage UK avec USB-A et USB-C, OL-508C, blanc">
+          <div class="vente-corps">
+            <span class="puce">Vinted</span>
+            <h3>Adaptateur de voyage UK avec USB-A et USB-C, OL-508C, blanc</h3>
+            <p class="prix mono">Vendu <b>6 €</b></p>
+          </div>
+        </article>
+        <article class="vente" data-vente="164075">
+          <img src="ventes/45.webp" width="400" height="500" loading="lazy" decoding="async" alt="Animal sauteur gonflable chien bleu Ludi jouet enfant">
+          <div class="vente-corps">
+            <span class="puce">Vinted</span>
+            <h3>Animal sauteur gonflable chien bleu Ludi jouet enfant</h3>
+            <p class="prix mono">Vendu <b>7,50 €</b></p>
+          </div>
+        </article>
+      </div>
+      <button type="button" id="carrousel-suiv" class="carrousel-fleche carrousel-fleche--suiv" aria-label="Objets suivants">›</button>
     </div>
     <p class="etal-note">
-      Quatre objets parmi les 235 déjà passés par l'application. Les prix sont ceux
+      24 objets réellement vendus grâce à l'application. Les prix sont ceux
       réellement obtenus, pas des exemples.
     </p>
+    <!-- CARROUSEL-FIN -->
   </section>
 
   <section class="section">
@@ -940,6 +1155,81 @@
       };
       lecteur.readAsDataURL(fichier);
     });
+  })();
+
+  // ── Zone de dépôt de la photo (ticket 21934) : aperçu, glisser-déposer, même
+  //    contrôle de format et de taille que l'envoi. Rien ici n'envoie quoi que ce soit.
+  (function () {
+    var champ = document.getElementById('f-estimation-photo');
+    var zone = document.getElementById('depot');
+    var apercu = document.getElementById('depot-apercu');
+    var titre = document.getElementById('depot-titre');
+    var nom = document.getElementById('depot-nom');
+    var etat = document.getElementById('estimation-etat');
+    if (!champ || !zone || !apercu || !titre || !nom || !etat || !window.URL || !URL.createObjectURL) return;
+    var url = '';
+    function refuser(t) {
+      etat.textContent = t; etat.className = 'estimation-etat estimation-etat--erreur';
+      try { champ.value = ''; } catch (e) {}
+      vider();
+    }
+    function vider() {
+      if (url) { URL.revokeObjectURL(url); url = ''; }
+      apercu.hidden = true; apercu.removeAttribute('src');
+      zone.classList.remove('depot--prise'); titre.textContent = 'Prends ou choisis une photo'; nom.textContent = '';
+    }
+    function montrer() {
+      var f = champ.files && champ.files[0];
+      if (!f) { vider(); return; }
+      if (!/^image\/(jpeg|png|webp)$/.test(f.type || '')) { refuser('Format non accepté : JPEG, PNG ou WebP.'); return; }
+      if (f.size > 3 * 1024 * 1024) { refuser('Photo trop lourde (3 Mo au plus).'); return; }
+      vider();
+      etat.textContent = ''; etat.className = 'estimation-etat';
+      url = URL.createObjectURL(f);
+      apercu.src = url; apercu.hidden = false;
+      zone.classList.add('depot--prise');
+      titre.textContent = 'Changer de photo'; nom.textContent = f.name || '';
+    }
+    champ.addEventListener('change', montrer);
+    ['dragenter', 'dragover'].forEach(function (t) {
+      zone.addEventListener(t, function (e) { e.preventDefault(); zone.classList.add('depot--survol'); });
+    });
+    ['dragleave', 'dragend'].forEach(function (t) {
+      zone.addEventListener(t, function () { zone.classList.remove('depot--survol'); });
+    });
+    zone.addEventListener('drop', function (e) {
+      e.preventDefault(); zone.classList.remove('depot--survol');
+      var fs = e.dataTransfer && e.dataTransfer.files;
+      if (!fs || !fs.length) return;
+      try { champ.files = fs; } catch (er) { return; }
+      montrer();
+    });
+  })();
+
+  // ── Carrousel des ventes (ticket 21934) : défilement au doigt (natif), flèches
+  //    à la souris, flèches du clavier quand la piste a le focus.
+  (function () {
+    var piste = document.getElementById('carrousel-piste');
+    var prec = document.getElementById('carrousel-prec');
+    var suiv = document.getElementById('carrousel-suiv');
+    if (!piste || !prec || !suiv) return;
+    function pas(sens) {
+      var dx = Math.max(200, piste.clientWidth * 0.8) * sens;
+      if (piste.scrollBy) piste.scrollBy({ left: dx, behavior: 'smooth' }); else piste.scrollLeft += dx;
+    }
+    function etat() {
+      prec.disabled = piste.scrollLeft <= 2;
+      suiv.disabled = piste.scrollLeft + piste.clientWidth >= piste.scrollWidth - 2;
+    }
+    prec.addEventListener('click', function () { pas(-1); });
+    suiv.addEventListener('click', function () { pas(1); });
+    piste.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); pas(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); pas(-1); }
+    });
+    piste.addEventListener('scroll', etat);
+    window.addEventListener('resize', etat);
+    etat();
   })();
 
   // ── Routage par ancre. Deux vues dans une page : pas de second dépôt à

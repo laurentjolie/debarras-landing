@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Ticket 21934 : fabrique ventes-carrousel.json et ventes/*.webp.
+
+Lit en LECTURE SEULE la base de l'application (~/Agentic/debarras/data/debarras2.sqlite,
+table ventes + objets + photos) et les photos d'annonces. N'ecrit que dans ce depot.
+Le choix des objets est a la main (photo nette, bien cadree, pas de vetement en boule,
+pas de photo sombre, pas de filigrane) et n'est pas recalcule : SELECTION ci-dessous.
+Une vente n'est retenue que si elle est « finalisee », hors vente directe.
+Aucune donnee de deposant n'est lue : ni acheteur, ni compte, ni lieu.
+"""
+import json, os, sqlite3, sys
+from PIL import Image
+
+APP = os.path.expanduser('~/Agentic/debarras/data')
+ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# objet_id retenus (le cliche principal non ecarte de chacun)
+SELECTION = [120, 197, 227, 137, 304, 3, 310, 270, 367, 208, 319, 320, 251, 136,
+             8, 249, 126, 129, 307, 282, 283, 296, 230, 45]
+PLATEFORMES = {'vinted': 'Vinted', 'leboncoin': 'leboncoin', 'ebay': 'eBay'}
+L, H = 400, 500
+
+def main():
+    db = sqlite3.connect('file:' + APP + '/debarras2.sqlite?mode=ro', uri=True)
+    os.makedirs(ICI + '/ventes', exist_ok=True)
+    sortie = []
+    for oid in SELECTION:
+        v = db.execute("select v.id, v.canal, v.montant_cts, o.titre from ventes v join objets o on o.id=v.objet_id "
+                       "where o.id=? and v.etat='finalisée' and v.canal<>'direct'", (oid,)).fetchone()
+        if not v: sys.exit('objet %d : pas de vente finalisee sur une plateforme' % oid)
+        f = db.execute("select fichier from photos where objet_id=? and ecartee_le is null order by rang limit 1", (oid,)).fetchone()[0]
+        im = Image.open(APP + '/' + f).convert('RGB')
+        r = max(L / im.width, H / im.height)
+        im = im.resize((round(im.width * r), round(im.height * r)), Image.LANCZOS)
+        x, y = (im.width - L) // 2, (im.height - H) // 2
+        im.crop((x, y, x + L, y + H)).save('%s/ventes/%d.webp' % (ICI, oid), 'WEBP', quality=72, method=6)
+        sortie.append({'vente_id': v[0], 'objet_id': oid, 'plateforme': PLATEFORMES[v[1]],
+                       'prix_vendu_eur': v[2] / 100, 'titre': v[3], 'photo': 'ventes/%d.webp' % oid})
+    with open(ICI + '/ventes-carrousel.json', 'w', encoding='utf-8') as fh:
+        json.dump({'source': 'debarras2.sqlite, tables ventes/objets/photos, ventes finalisees', 'ventes': sortie},
+                  fh, ensure_ascii=False, indent=1)
+        fh.write('\n')
+    print(len(sortie), 'objets')
+
+main()
