@@ -42,7 +42,7 @@ test('19771 : plus de ligne de chiffres ni de date de relevé dans le haut de si
   const b = bloc();
   assert.ok(!b.includes('class="preuve"'));
   assert.doesNotMatch(HTML, /objets vendus depuis le 1er septembre|Chiffres relevés le/);
-  assert.match(HTML, /Commission de 5 %/);
+  assert.match(HTML, /commission habituelle de 5 %/); // 22120 : assiette précisée
 });
 
 test('19771 : une seule section de trois cartes, pas de « Pourquoi ça marche »', () => {
