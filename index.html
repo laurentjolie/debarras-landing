@@ -1056,11 +1056,173 @@
   </div>
 </div>
 
+<script id="suivi-meta">
+(function () {
+  'use strict';
+
+  // INTERRUPTEUR DU TRACEUR META (ticket 23558, decision pixel-meta-20261224).
+  // ETEINT : ni bandeau, ni lien de pied de page, ni requete vers Meta, la page
+  // reste celle d'avant. Laurent donne le feu vert d'allumage apres avoir valide
+  // le texte de confidentialite : la seule ligne a changer est la suivante.
+  var SUIVI_META_ACTIF = false;
+
+  var PIXEL_ID = '1074613242578688';
+  var CLE = 'debarras_traceurs';
+  var DUREE_CHOIX = 182 * 24 * 3600 * 1000;   // six mois
+  var CONFIDENTIALITE = 'https://app.debarras.app/confidentialite';
+
+  // Le script principal appelle suiviDebarras(nom, parametres, email) ; eteint,
+  // c'est un appel qui ne fait rien.
+  window.suiviDebarras = function () {};
+  if (!SUIVI_META_ACTIF) return;
+
+  var accepte = false;
+  var deja = {};
+  var bandeau = null;
+
+  function lireChoix() {
+    try {
+      var o = JSON.parse(window.localStorage.getItem(CLE) || 'null');
+      if (o && (o.v === 'oui' || o.v === 'non') && typeof o.t === 'number' && Date.now() - o.t < DUREE_CHOIX) return o.v;
+    } catch (e) {}
+    return '';
+  }
+  function ecrireChoix(v) {
+    try { window.localStorage.setItem(CLE, JSON.stringify({ v: v, t: Date.now() })); } catch (e) {}
+  }
+
+  // Canal et code : seuls parametres envoyes, recopies tels quels de l'adresse.
+  function param(nom) {
+    try {
+      var m = window.location.search.match(new RegExp('[?&]' + nom + '=([^&]*)'));
+      return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')).slice(0, 60) : '';
+    } catch (e) { return ''; }
+  }
+  function parametres() {
+    var p = {}, c = param('c'), d = param('d');
+    if (c) p.canal = c;
+    if (d) p.code = d;
+    return p;
+  }
+
+  function charger() {
+    if (window.fbq) return;
+    var n = window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+    if (!window._fbq) window._fbq = n;
+    n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    document.head.appendChild(s);
+    // Ni correspondance automatique ni capture automatique des clics.
+    n('set', 'autoConfig', false, PIXEL_ID);
+    n('init', PIXEL_ID);
+  }
+
+  function effacerCookies() {
+    var hote = window.location.hostname.split('.');
+    var domaines = [''];
+    for (var i = 0; i < hote.length - 1; i++) domaines.push('; domain=' + hote.slice(i).join('.'));
+    ['_fbp', '_fbc'].forEach(function (nom) {
+      domaines.forEach(function (d) {
+        document.cookie = nom + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + d;
+      });
+    });
+  }
+
+  // Une fois chacun par chargement, et seulement apres « Accepter ». Lead peut
+  // porter l'adresse mail, que le pixel hache (SHA-256) avant envoi.
+  window.suiviDebarras = function (nom, extra, email) {
+    if (!accepte || !window.fbq || deja[nom]) return;
+    deja[nom] = true;
+    var p = parametres();
+    if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) p[k] = extra[k];
+    if (nom === 'Lead' && email) window.fbq('init', PIXEL_ID, { em: String(email).trim().toLowerCase() });
+    var standard = nom === 'PageView' || nom === 'ViewContent' || nom === 'Lead';
+    window.fbq(standard ? 'track' : 'trackCustom', nom, p);
+  };
+
+  function allumer() {
+    accepte = true;
+    charger();
+    window.suiviDebarras('PageView');
+  }
+  function eteindre() {
+    accepte = false;
+    try { if (window.fbq) window.fbq('consent', 'revoke'); } catch (e) {}
+    effacerCookies();
+  }
+
+  var CSS =
+    '#bandeau-traceurs{position:fixed;left:0;right:0;bottom:0;z-index:2000;background:#fff;color:#12100e;border-top:1px solid #E4DFD4;box-shadow:0 -4px 18px rgba(0,0,0,.08);padding:14px 16px;font-size:.88rem;line-height:1.4}' +
+    '#bandeau-traceurs .bt-interieur{max-width:760px;margin:0 auto;display:grid;gap:10px}' +
+    '#bandeau-traceurs p{margin:0}#bandeau-traceurs a{color:inherit;text-decoration:underline}' +
+    '#bandeau-traceurs .bt-boutons{display:grid;grid-template-columns:1fr 1fr;gap:10px}' +
+    '#bandeau-traceurs button{font:inherit;font-weight:700;padding:11px 14px;border-radius:12px;border:2px solid #12100e;background:#fff;color:#12100e;cursor:pointer}' +
+    '#bandeau-traceurs button:hover{background:#FBFAF7}' +
+    '#bandeau-traceurs button:focus-visible,.gerer-traceurs:focus-visible{outline:2px solid #8A6414;outline-offset:2px}' +
+    '.gerer-traceurs{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}';
+
+  function reserver() {
+    document.body.style.paddingBottom = bandeau ? bandeau.offsetHeight + 'px' : '';
+  }
+  function fermer() {
+    if (bandeau && bandeau.parentNode) bandeau.parentNode.removeChild(bandeau);
+    bandeau = null; reserver();
+  }
+  function choisir(oui) {
+    ecrireChoix(oui ? 'oui' : 'non');
+    fermer();
+    if (oui) allumer(); else eteindre();
+  }
+  function montrer() {
+    if (bandeau) return;
+    var b = document.createElement('div');
+    b.id = 'bandeau-traceurs';
+    b.setAttribute('role', 'dialog');
+    b.setAttribute('aria-label', 'Traceurs');
+    b.innerHTML =
+      '<div class="bt-interieur"><p>On aimerait savoir si nos publicités fonctionnent, avec un traceur de Meta (Facebook, Instagram). ' +
+      'Tu peux refuser, le site marche pareil. <a href="' + CONFIDENTIALITE + '">Politique de confidentialité</a></p>' +
+      '<div class="bt-boutons"><button type="button" data-choix="oui">Accepter</button><button type="button" data-choix="non">Refuser</button></div></div>';
+    b.addEventListener('click', function (e) {
+      var c = e.target && e.target.getAttribute && e.target.getAttribute('data-choix');
+      if (c) choisir(c === 'oui');
+    });
+    document.body.insertBefore(b, document.body.firstChild);
+    bandeau = b; reserver();
+  }
+
+  function demarrer() {
+    var st = document.createElement('style');
+    st.textContent = CSS;
+    document.head.appendChild(st);
+    var legal = document.querySelector('.pied .legal');
+    if (legal) {
+      legal.appendChild(document.createTextNode(' · '));
+      var g = document.createElement('button');
+      g.type = 'button'; g.className = 'gerer-traceurs'; g.textContent = 'Gérer les traceurs';
+      g.addEventListener('click', montrer);
+      legal.appendChild(g);
+    }
+    var choix = lireChoix();
+    if (choix === 'oui') allumer();
+    else if (choix === 'non') effacerCookies();
+    else montrer();
+  }
+  window.addEventListener('resize', reserver);
+  demarrer();
+})();
+</script>
+
 <script>
 (function () {
   'use strict';
 
   var DESTINATAIRE = 'contact@debarras.app';
+
+  // Traceur Meta (ticket 23558) : module <script id="suivi-meta"> plus haut, éteint
+  // par son interrupteur. Éteint ou refusé, cet appel ne fait rien.
+  function suivi(nom, extra, email) { if (window.suiviDebarras) window.suiviDebarras(nom, extra, email); }
 
   // LE FORMULAIRE ENVOIE, IL N'OUVRE PLUS LA MESSAGERIE (ticket 128b).
   //
@@ -1130,6 +1292,7 @@
       if (!fichier) { dire('Choisis d’abord une photo.', true); return; }
       if (fichier.size > 3 * 1024 * 1024) { dire('Photo trop lourde (3 Mo au plus).', true); return; }
       btn.disabled = true; dire('Estimation en cours…');
+      suivi('ViewContent');
       var lecteur = new FileReader();
       lecteur.onerror = function () { btn.disabled = false; dire('Photo illisible.', true); };
       lecteur.onload = function () {
@@ -1154,6 +1317,7 @@
           document.getElementById('estimation-deposer').setAttribute('href', '?id=' + encodeURIComponent(o.j.id) + '#acces');
           ESTIMATION_ID = jetonEstimation(String(o.j.id));
           res.hidden = false;
+          suivi('Estimation');
         }).catch(function () {
           clearTimeout(minut); btn.disabled = false;
           dire('L’estimation n’a pas pu se faire. Réessaie dans un instant.', true);
@@ -1255,6 +1419,7 @@
   // avant que CODE soit pose, quand la page s'ouvre directement sur #acces.
   var FORMULAIRE_SIGNALE = false;
   function signalerFormulaire() {
+    suivi('FormulaireOuvert');
     if (FORMULAIRE_SIGNALE) return;
     if (!window.fetch) return;
     FORMULAIRE_SIGNALE = true;
@@ -1297,7 +1462,7 @@
   // fois à l'ouverture et porté jusqu'à l'envoi. Un lien sans ce paramètre
   // continue de marcher : le serveur retient alors « inconnu » lui-même, cette
   // page ne devine jamais une valeur. Rien d'autre n'en est fait ici — pas de
-  // traqueur, pas d'identifiant par personne, juste ce mot recopié tel quel.
+  // traqueur propre, pas d'identifiant par personne, juste ce mot recopié tel quel.
   function canalDepuisUrl() {
     try {
       var m = window.location.search.match(/[?&]c=([^&]*)/);
@@ -1312,7 +1477,8 @@
   // qu'il ajoute : l'attribution du ping silencieux a l'ouverture de la page
   // (sans ce parametre le ping part quand meme, avec la source du referent :
   // voir corpsDeMesure, ticket 14263, 12/11/2026) — aucun cookie, aucune IP gardee (voir le serveur), aucun
-  // bandeau, aucun traqueur tiers. Un echec de ce ping est ignore en silence :
+  // bandeau pour ce compteur ; le traceur Meta, lui, n'existe qu'apres « Accepter » (ticket
+  // 23558). Un echec de ce ping est ignore en silence :
   // il ne doit jamais se voir ni empecher la suite de la page.
   function codeDepuisUrl() {
     try {
@@ -1497,7 +1663,9 @@
     bouton.textContent = oui ? 'Envoi…' : LIBELLE;
   }
 
+  var EMAIL_ENVOYE = '';
   function reussi() {
+    suivi('Lead', null, EMAIL_ENVOYE);   // le serveur a accepté la demande, pas le clic
     pendant(false);
     repli.classList.remove('visible');
     controle.classList.remove('visible');
@@ -1552,6 +1720,7 @@
   }
 
   function envoyer(donnees) {
+    EMAIL_ENVOYE = donnees.email || '';
     pendant(true);
     if (!window.fetch) { rate('Ce navigateur ne sait pas envoyer la demande.'); return; }
 
