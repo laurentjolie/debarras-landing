@@ -1087,8 +1087,17 @@
     } catch (e) {}
     return '';
   }
+  var dernierChoix = '';   // repli si le stockage est inaccessible : le choix de cette fenetre
   function ecrireChoix(v) {
+    dernierChoix = v;
     try { window.localStorage.setItem(CLE, JSON.stringify({ v: v, t: Date.now() })); } catch (e) {}
+  }
+  // Choix COURANT, relu dans le stockage partage a chaque envoi (ticket 23610) : un
+  // retrait fait dans un autre onglet ne doit pas rester sans effet ici. Efface ou
+  // perime = pas d'accord. Stockage inaccessible : le choix de cette fenetre.
+  function choixCourant() {
+    try { window.localStorage.getItem(CLE); } catch (e) { return dernierChoix; }
+    return lireChoix();
   }
 
   // Canal et code : seuls parametres envoyes, recopies tels quels de l'adresse.
@@ -1133,6 +1142,7 @@
   // porter l'adresse mail, que le pixel hache (SHA-256) avant envoi.
   window.suiviDebarras = function (nom, extra, email) {
     if (!accepte || !window.fbq || deja[nom]) return;
+    if (choixCourant() !== 'oui') { eteindre(); return; }   // retrait ailleurs, ou reponse serveur tardive
     deja[nom] = true;
     var p = parametres();
     if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) p[k] = extra[k];
@@ -1210,6 +1220,11 @@
     else montrer();
   }
   window.addEventListener('resize', reserver);
+  // Retrait fait dans un autre onglet : cet onglet coupe aussitot (ticket 23610).
+  window.addEventListener('storage', function (e) {
+    if (e && e.key && e.key !== CLE) return;
+    if (accepte && choixCourant() !== 'oui') eteindre();
+  });
   demarrer();
 })();
 </script>
