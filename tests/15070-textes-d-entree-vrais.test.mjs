@@ -15,7 +15,8 @@ const entre = (a, b) => { const i = HTML.indexOf(a); assert.ok(i >= 0, a); retur
 const DELAI = "Ton code arrive dans quelques minutes à cette adresse (demain matin à partir de 8 h si tu écris la nuit). Regarde aussi les indésirables.";
 
 test('15070.1 plus aucun « sous 24 h », ni « Demander un accès »', () => {
-  assert.doesNotMatch(HTML, /24\s?h/);
+  // Le délai de l'accès, pas celui de l'effacement de la photo (ticket 24038).
+  assert.doesNotMatch(HTML.replace('puis effacée dans les 24 heures', ''), /24\s?h/);
   assert.doesNotMatch(HTML, /Demander un accès/);
   assert.doesNotMatch(HTML, /Envoyer ma demande/);
 });
