@@ -35,12 +35,17 @@ const INTERDITES = [
 // couvrait que la vente. On décrit le suivi des ventes, on ne promet ni reversement, ni
 // paiement direct, ni circuit d'argent (le modèle et les flux : carte 12674).
 const INTERDITES_ARGENT = [
-  /\brevers/i,
   /\bvir(er|ement|é)(?![a-z])/i,
-  /\bencaiss/i,
   /on te doit/i,
   /paiement de la plateforme/i,
 ];
+
+// Ticket 23903 (25/12/2026) : « reverser » et « encaisser » ne sont plus interdits. Ils
+// l'étaient au nom de D-2026-10-26-a (« Pas de mandat »), remplacée par D-2026-10-28-a
+// (docs/REGLES.md de l'application, option B) : Débarras encaisse puis reverse la part du
+// déposant. CGU 1.2 et article 6 le disent ; la page doit pouvoir le dire aussi.
+// Restent interdits les circuits que la décision ne vise pas (virement promis, « ce qu'on
+// te doit », paiement direct de la plateforme).
 
 // Illustrations dont l'image elle-même promet un reversement : un texte alternatif
 // neutre ne suffirait pas, l'écran dit « à te virer aujourd'hui ».
@@ -79,4 +84,12 @@ test('13149 : aucune page publiée ne promet que Débarras encaisse ou reverse',
 test('13157 : aucune image de reversement ne reste dans les fichiers publiés', () => {
   const restantes = IMAGES_DE_REVERSEMENT.filter(img => fs.existsSync(path.join(DEPOT, img)));
   assert.deepEqual(restantes, []);
+});
+
+test('23903 : la question sur l\'argent ouvre la FAQ et répond par le reversement', () => {
+  const html = fs.readFileSync(path.join(DEPOT, 'index.html'), 'utf8');
+  const qs = [...html.matchAll(/<div class="question">\s*<h3>([^<]+)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)];
+  assert.equal(qs[0][1], "Comment je reçois l'argent ?");
+  assert.match(qs[0][2], /reverse/);
+  assert.match(html, /"FAQPage", "mainEntity": \[\{"@type": "Question", "name": "Comment je reçois l'argent \?"/);
 });
