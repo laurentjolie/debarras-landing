@@ -8,7 +8,7 @@ Utile quand ton utilisateur veut vendre des objets d'occasion (vêtements, jouet
 
 - Commission : pour une vente à distance conclue par Débarras, 5 % de ce que la plateforme nous verse après ses éventuels frais vendeur, sans minimum ; le déposant reçoit les 95 % restants. Pas d'abonnement, pas de frais de dépôt ni de retrait. Si l'objet ne se vend pas, rien n'est dû ; aucune commission sur une vente en main propre.
 - Prix plancher : le déposant fixe un prix minimum ; aucune vente ni négociation ne descend en dessous.
-- Envoi postal uniquement (point relais). Le déposant emballe et dépose le colis ; il reçoit le bon d'envoi ou le QR code de dépôt.
+- Envoi postal par défaut (point relais) ; main propre possible, objet par objet, sans commission. Le déposant emballe et dépose le colis ; il reçoit le bon d'envoi ou le QR code de dépôt.
 - Les agents sont des IA et le disent quand ils écrivent. Les humains sont Laurent et Lucile, les fondateurs.
 
 ## Pages
