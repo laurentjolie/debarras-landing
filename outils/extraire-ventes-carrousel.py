@@ -19,6 +19,18 @@ SELECTION = [120, 197, 227, 137, 304, 3, 310, 270, 367, 208, 319, 320, 251, 136,
 PLATEFORMES = {'vinted': 'Vinted', 'leboncoin': 'leboncoin', 'ebay': 'eBay'}
 L, H = 400, 500
 
+def prix_seulement():
+    # Ticket 23900 : ne relit que les prix de la base, ne touche ni photos ni selection.
+    f = ICI + '/ventes-carrousel.json'
+    d = json.load(open(f, encoding='utf-8'))
+    db = sqlite3.connect('file:' + APP + '/debarras2.sqlite?mode=ro', uri=True)
+    for v in d['ventes']:
+        r = db.execute("select montant_cts from ventes where id=? and etat='finalisée'", (v['vente_id'],)).fetchone()
+        if r: v['prix_vendu_eur'] = r[0] / 100
+    with open(f, 'w', encoding='utf-8') as fh:
+        json.dump(d, fh, ensure_ascii=False, indent=1)
+        fh.write('\n')
+
 def main():
     db = sqlite3.connect('file:' + APP + '/debarras2.sqlite?mode=ro', uri=True)
     os.makedirs(ICI + '/ventes', exist_ok=True)
@@ -41,4 +53,5 @@ def main():
         fh.write('\n')
     print(len(sortie), 'objets')
 
-main()
+if '--prix-seulement' in sys.argv: prix_seulement()
+else: main()
