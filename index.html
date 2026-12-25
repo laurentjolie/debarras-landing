@@ -1337,7 +1337,7 @@
   }
   // Étapes entre la page et le formulaire. ÉTEINT tant que le serveur ne les connaît pas : il compterait
   // chacune comme une visite de plus (lib/visite-landing.mjs). Une fois chacune par chargement.
-  var ETAPES_CONNUES_DU_SERVEUR = false;
+  var ETAPES_CONNUES_DU_SERVEUR = true;
   var ETAPES_DITES = {};
   function etape(nom) {
     if (!ETAPES_CONNUES_DU_SERVEUR || ETAPES_DITES[nom] || !window.fetch) return;

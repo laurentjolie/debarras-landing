@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const PAGE = path.join(ICI, '..', 'index.html');
 const HTML = fs.readFileSync(PAGE, 'utf8');
-const SCRIPT = HTML.match(/<script>\n([\s\S]*?)\n<\/script>/)[1];
+// Interrupteur forcé éteint : ce fichier ne juge pas les étapes allumées (23902), seulement l'état éteint.
+const SCRIPT = HTML.match(/<script>\n([\s\S]*?)\n<\/script>/)[1].replace(/var ETAPES_CONNUES_DU_SERVEUR = (true|false);/, 'var ETAPES_CONNUES_DU_SERVEUR = false;');
 const JETON = 'a'.repeat(32);
 
 async function ouvrir({ search = '', hash = '', heure = '2027-01-04T13:00:00Z', reponse = { ok: true, corps: { id: JETON, prix: 17, ligne: 'Pull.' } }, taille = [4000, 3000] } = {}) {
