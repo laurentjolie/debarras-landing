@@ -33,9 +33,20 @@ def remboursements_du_registre():
         lignes = open(REGISTRE, encoding='utf-8').read().splitlines()
     except OSError:
         sys.exit('registre des retours illisible : impossible de verifier les remboursements')
+    # Ticket 24100 : une demande, un refus ou une negation n'est pas un remboursement. On lit phrase par
+    # phrase : une phrase acte si elle dit « remboursement effectue/acte » ou « rembourse(e) », sans mot
+    # de demande, de refus ou de negation. Indication structuree, sans ambiguite : « rembourse=oui ».
     ventes, objets = set(), set()
     for l in lignes:
-        if not re.search(r'\brembours(?:é|e|ée|és|ées)\b', l, re.I): continue
+        acte = False
+        for ph in re.split(r'(?<=[.!?;])\s+', l):
+            if re.search(r'\brembourse\s*[=:]\s*oui\b', ph, re.I):
+                acte = True
+            elif re.search(r'\brembours(?:é|e|ée|és|ées|ement)\b', ph, re.I) and not re.search(
+                    r'\b(?:non|pas|aucun|aucune|jamais|refus\w*|demand\w*|souhait\w*|voudr\w*|veut|attend\w*|à être|a être|si|ni)\b',
+                    ph, re.I):
+                acte = True
+        if not acte: continue
         for mot, n in re.findall(r'\b(vente|objet)\s*(?:n°\s*)?(\d+)\b', l, re.I):
             (ventes if mot.lower() == 'vente' else objets).add(int(n))
     return ventes, objets
