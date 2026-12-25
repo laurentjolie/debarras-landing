@@ -460,7 +460,7 @@
   <nav class="barre">
     <a class="marque" href="#"><img src="logotype.svg" alt="Débarras" width="111" height="30"></a>
     <span class="nav-droite">
-      <a class="lien-nav" href="equipe.html">L'équipe</a>
+      <a class="lien-nav" id="lien-equipe-1" href="equipe.html">L'équipe</a>
       <a class="lien-nav lien-compte" href="https://app.debarras.app">J'ai déjà un compte</a>
       <a class="bouton" href="#acces">Commencer</a>
     </span>
@@ -896,13 +896,13 @@
       <h2 class="titrage">Ton accès en trente secondes.</h2>
       <p>
         Une adresse mail suffit : on t'envoie ton code par courriel, et tu déposes ta
-        première photo dans la foulée. Envie de savoir qui s'occupe de tes objets ? <a href="equipe.html">Voici l'équipe</a>.
+        première photo dans la foulée. Envie de savoir qui s'occupe de tes objets ? <a id="lien-equipe-2" href="equipe.html">Voici l'équipe</a>.
       </p>
       <a class="bouton bouton--large" href="#acces">Commencer avec une photo</a>
     </div>
     <div class="pied">
       <span class="mono">débarras.app</span>
-      <span><a href="equipe.html">L'équipe</a> · Aide à vendre sur leboncoin, Vinted et eBay.</span>
+      <span><a id="lien-equipe-3" href="equipe.html">L'équipe</a> · Aide à vendre sur leboncoin, Vinted et eBay.</span>
       <span class="legal"><a href="https://app.debarras.app/mentions-legales">Mentions légales</a> · <a href="https://app.debarras.app/cgu">CGU</a> · <a href="https://app.debarras.app/confidentialite">Politique de confidentialité</a></span>
     </div>
   </div>
@@ -1512,6 +1512,19 @@
     } catch (e) { return ''; }
   }
   var CODE = codeDepuisUrl();
+
+  // Ticket 23965 : le canal et le code suivent vers la page équipe, qui les rend
+  // au retour ; sinon un visiteur venu d'une publicité y perd son code. Seuls c et d,
+  // encodés ; sans eux le lien reste tel quel.
+  (function () {
+    var q = [];
+    if (CANAL) q.push('c=' + encodeURIComponent(CANAL));
+    if (CODE) q.push('d=' + encodeURIComponent(CODE));
+    ['lien-equipe-1', 'lien-equipe-2', 'lien-equipe-3'].forEach(function (id) {
+      var l = document.getElementById(id);
+      if (l && q.length) l.setAttribute('href', 'equipe.html?' + q.join('&'));
+    });
+  })();
 
   // LA SOURCE D'UNE VISITE SANS CODE (ticket 14263, 12/11/2026, decision de
   // Laurent : toute visite est comptee, sans cookie, sans IP, sans
