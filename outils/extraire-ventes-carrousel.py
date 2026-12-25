@@ -14,8 +14,12 @@ from PIL import Image
 APP = os.path.expanduser('~/Agentic/debarras/data')
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # objet_id retenus (le cliche principal non ecarte de chacun)
-SELECTION = [120, 197, 227, 137, 304, 3, 310, 270, 367, 208, 319, 320, 251, 136,
+SELECTION = [120, 197, 227, 304, 3, 310, 270, 367, 208, 319, 320, 251, 136,
              8, 249, 126, 129, 307, 282, 283, 296, 230, 45]
+# Ticket 24036 : ventes finalisees dont le prix a ete rendu a l'acheteur. Le tri « finalisee » ne
+# les ecarte pas (la base garde l'etat). Le registre des retours est du texte (~/Co-work/retours/REGISTRE.md) :
+# la liste se tient ici, a la main, avec la preuve. Une vente a commission rendue est aussi ecartee.
+REMBOURSEES = {137: 'flash Pentax, lot 80502972 : 50 EUR rendus a l\'acheteur, accord de la deposante le 14/11 (ticket 16851)'}
 PLATEFORMES = {'vinted': 'Vinted', 'leboncoin': 'leboncoin', 'ebay': 'eBay'}
 L, H = 400, 500
 
@@ -39,6 +43,8 @@ def main():
         v = db.execute("select v.id, v.canal, v.montant_cts, o.titre from ventes v join objets o on o.id=v.objet_id "
                        "where o.id=? and v.etat='finalisée' and v.canal<>'direct'", (oid,)).fetchone()
         if not v: sys.exit('objet %d : pas de vente finalisee sur une plateforme' % oid)
+        if oid in REMBOURSEES or db.execute("select 1 from commissions_rendues where vente_id=?", (v[0],)).fetchone():
+            sys.exit('objet %d : vente remboursee, ne va pas au carrousel' % oid)
         f = db.execute("select fichier from photos where objet_id=? and ecartee_le is null order by rang limit 1", (oid,)).fetchone()[0]
         im = Image.open(APP + '/' + f).convert('RGB')
         r = max(L / im.width, H / im.height)

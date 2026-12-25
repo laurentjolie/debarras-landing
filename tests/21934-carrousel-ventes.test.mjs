@@ -147,3 +147,20 @@ test('21934.9 glisser-deposer : survol marque, depot recopie le fichier dans le 
   assert.equal(els.get('depot-apercu').hidden, false);
   assert.equal(els.get('depot-nom').textContent, 'montre.webp');
 });
+
+// Ticket 24036 : le flash Pentax (objet 137, lot 80502972) a ete rembourse, il ne se vante pas.
+test('24036.1 aucune vente remboursee au carrousel : 23 cartes, ni objet 137, ni sa photo', () => {
+  assert.equal(VENTES.length, 23);
+  assert.ok(!VENTES.some((v) => v.objet_id === 137 || v.vente_id === 137000));
+  assert.ok(!BLOC.includes('data-vente="137000"') && !BLOC.includes('ventes/137.webp'));
+  assert.match(BLOC, /\n      23 objets réellement vendus/);
+  assert.ok(!fs.existsSync(path.join(DEPOT, 'ventes/137.webp')));
+});
+
+test('24036.2 le script d\'extraction ecarte les ventes remboursees de sa selection', () => {
+  const py = fs.readFileSync(path.join(DEPOT, 'outils/extraire-ventes-carrousel.py'), 'utf8');
+  const sel = py.match(/SELECTION = \[([^\]]*)\]/)[1].split(',').map((x) => Number(x.trim()));
+  assert.ok(!sel.includes(137));
+  assert.match(py, /REMBOURSEES = \{137:/);
+  assert.match(py, /commissions_rendues/);
+});
