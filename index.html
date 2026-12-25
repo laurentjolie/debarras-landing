@@ -1309,7 +1309,7 @@
       btn.disabled = true; dire('Estimation en cours…');
       suivi('ViewContent');
       var lecteur = new FileReader();
-      lecteur.onerror = function () { btn.disabled = false; dire('Photo illisible.', true); };
+      lecteur.onerror = function () { btn.disabled = false; dire('Photo illisible.', true); etape('photo-refusee'); };
       lecteur.onload = function () {
         var ctl = window.AbortController ? new AbortController() : null;
         var minut = setTimeout(function () { if (ctl) ctl.abort(); }, 130000);
@@ -1319,11 +1319,13 @@
           body: JSON.stringify({ photo: lecteur.result }),
           signal: ctl ? ctl.signal : undefined
         }).then(function (r) {
-          return r.json().then(function (j) { return { ok: r.ok, j: j }; }, function () { return { ok: false, j: {} }; });
+          return r.json().then(function (j) { return { ok: r.ok, statut: r.status, j: j }; }, function () { return { ok: false, statut: r.status, j: {} }; });
         }).then(function (o) {
           clearTimeout(minut); btn.disabled = false;
           if (!o.ok || !o.j || typeof o.j.prix !== 'number' || !o.j.id) {
             dire((o.j && (o.j.erreur || o.j.error || o.j.message)) || 'L’estimation n’a pas pu se faire. Réessaie dans un instant.', true);
+            // 400, 413, 422 : c'est la photo que le serveur refuse. Un quota (429) ou une panne n'en est pas un refus.
+            if ([400, 413, 422].indexOf(o.statut) !== -1) etape('photo-refusee');
             return;
           }
           dire('');
@@ -1333,6 +1335,7 @@
           document.getElementById('estimation-deposer').setAttribute('href', '#acces');
           ESTIMATION_ID = jetonEstimation(String(o.j.id));
           res.hidden = false;
+          etape('prix');
           suivi('Estimation');
         }).catch(function () {
           clearTimeout(minut); btn.disabled = false;
@@ -1355,6 +1358,7 @@
     if (!champ || !zone || !apercu || !titre || !nom || !etat || !window.URL || !URL.createObjectURL) return;
     var url = '';
     function refuser(t) {
+      etape('photo-refusee');
       etat.textContent = t; etat.className = 'estimation-etat estimation-etat--erreur';
       try { champ.value = ''; } catch (e) {}
       vider();
@@ -1367,6 +1371,7 @@
     function montrer() {
       var f = champ.files && champ.files[0];
       if (!f) { vider(); return; }
+      etape('photo');
       if (!/^image\/(jpeg|png|webp)$/.test(f.type || '')) { refuser('Format non accepté : JPEG, PNG ou WebP.'); return; }
       if (f.size > 3 * 1024 * 1024) { refuser('Photo trop lourde (3 Mo au plus).'); return; }
       vider();
@@ -1538,6 +1543,22 @@
     var code = codeDepuisUrl();
     return code ? { code: code } : { code: 'sans-code', source: sourceDuReferent() };
   }
+  // ENTRE LA VISITE ET LE FORMULAIRE (ticket 23902) : encore là à 10 s (lecture),
+  // photo choisie (photo), photo refusée (photo-refusee), prix affiché (prix).
+  // Même compteur, mêmes garanties : une fois chacune par chargement, aucun
+  // cookie, aucun identifiant, échec silencieux. Reste à false tant que le
+  // serveur en service ne connaît pas ces étapes : il compterait chacune comme
+  // une visite de plus.
+  var ETAPES_CONNUES_DU_SERVEUR = false;
+  var ETAPES_DITES = {};
+  function etape(nom) {
+    if (!ETAPES_CONNUES_DU_SERVEUR || ETAPES_DITES[nom] || !window.fetch) return;
+    ETAPES_DITES[nom] = true;
+    var corps = corpsDeMesure();
+    corps.etape = nom;
+    envoyerMesure(corps);
+  }
+  if (ETAPES_CONNUES_DU_SERVEUR) setTimeout(function () { if (!document.hidden) etape('lecture'); }, 10000);
   function envoyerMesure(corps) {
     try {
       fetch(API_VISITES, {
