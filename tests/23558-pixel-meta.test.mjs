@@ -75,8 +75,8 @@ test('23558.3 : allume, sans choix : bandeau, rien vers Meta, deux boutons, aucu
   assert.match(h, /data-choix="oui">Accepter</);
   assert.match(h, /data-choix="non">Refuser</);
   assert.ok(!/checkbox|checked/.test(h));
-  assert.match(h, /On aimerait savoir si nos publicités fonctionnent, avec un traceur de Meta \(Facebook, Instagram\)\. Tu peux refuser, le site marche pareil\./);
-  assert.match(h, /\/confidentialite"/);
+  assert.match(h, /un traceur de Meta \(Facebook, Instagram\) nous sert à deux choses : mesurer nos publicités, et choisir à qui les montrer\. Tu peux refuser, le site marche pareil\./);
+  assert.match(h, /href="https:\/\/app\.debarras\.app\/confidentialite#article-8"/);
   assert.equal(m.window.fbq, undefined);
   assert.ok(!m.journal.scripts.some((s) => /facebook/.test(s)));
   assert.equal(m.legal.children.at(-1).textContent, 'Gérer les traceurs');

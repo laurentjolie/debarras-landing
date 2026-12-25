@@ -15,7 +15,8 @@ test('13526.L1 la case existe, non cochee par defaut, avec les deux liens', () =
   const bloc = HTML.match(/<div class="champ champ-conditions"[\s\S]*?<\/div>/)[0];
   assert.match(bloc, /<input id="f-conditions" name="conditions" type="checkbox" required>/);
   assert.doesNotMatch(bloc, /checked/);
-  assert.match(bloc, /J'ai lu et j'accepte les/);
+  assert.match(bloc, /J'ai 18 ans ou plus\. J'ai lu et j'accepte les/);
+  assert.match(bloc, /délai de rétractation de 14 jours/);
   assert.match(bloc, /href="https:\/\/app\.debarras\.app\/conditions"/);
   assert.match(bloc, /href="https:\/\/app\.debarras\.app\/confidentialite"/);
 });

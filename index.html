@@ -750,7 +750,7 @@
           <div class="champ champ-conditions" data-champ="conditions">
             <label for="f-conditions">
               <input id="f-conditions" name="conditions" type="checkbox" required>
-              <span>J'ai lu et j'accepte les
+              <span>J'ai 18 ans ou plus. J'ai lu et j'accepte les
                 <a href="https://app.debarras.app/conditions" target="_blank" rel="noopener">conditions d'utilisation</a>
                 et la
                 <a href="https://app.debarras.app/confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.
@@ -831,7 +831,7 @@
   var PIXEL_ID = '1074613242578688';
   var CLE = 'debarras_traceurs';
   var DUREE_CHOIX = 182 * 24 * 3600 * 1000;   // six mois
-  var CONFIDENTIALITE = 'https://app.debarras.app/confidentialite';
+  var CONFIDENTIALITE = 'https://app.debarras.app/confidentialite#article-8';
 
   // Le script principal appelle suiviDebarras(nom, parametres, email) ; eteint,
   // c'est un appel qui ne fait rien.
@@ -953,7 +953,7 @@
     b.setAttribute('role', 'dialog');
     b.setAttribute('aria-label', 'Traceurs');
     b.innerHTML =
-      '<div class="bt-interieur"><p>On aimerait savoir si nos publicités fonctionnent, avec un traceur de Meta (Facebook, Instagram). ' +
+      '<div class="bt-interieur"><p>Avec ton accord, un traceur de Meta (Facebook, Instagram) nous sert à deux choses : mesurer nos publicités, et choisir à qui les montrer. ' +
       'Tu peux refuser, le site marche pareil. <a href="' + CONFIDENTIALITE + '">Politique de confidentialité</a></p>' +
       '<div class="bt-boutons"><button type="button" data-choix="oui">Accepter</button><button type="button" data-choix="non">Refuser</button></div></div>';
     b.addEventListener('click', function (e) {
