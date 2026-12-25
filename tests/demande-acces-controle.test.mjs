@@ -319,7 +319,7 @@ test('formulaire court (Laurent, 30/11/2026) : ni « combien d\'objets » ni « 
   assert.doesNotMatch(HTML, /name="quoi"/);
   assert.match(HTML, /<input type="hidden" id="f-provenance" name="provenance"/);
   assert.match(HTML, /\.pastille \{[^}]*min-height: 44px/);
-  assert.equal((HTML.match(/class="pastille"/g) || []).length, 4);
+  assert.equal((HTML.match(/class="pastille"/g) || []).length, 5);
 });
 
 test('formulaire court : l\'envoi ne porte ni nom, ni téléphone, ni adresse, et part avec la seule adresse mail', async () => {

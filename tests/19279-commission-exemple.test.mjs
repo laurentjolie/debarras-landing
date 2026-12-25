@@ -1,5 +1,5 @@
 // Ticket 19279 (04/12/2026), décision de Laurent idees-concurrence-1-2-3-5 :
-// le bloc « Ce que ça coûte » dit la commission avec un exemple chiffré, et
+// la question « Combien coûte le service ? » dit la commission avec un exemple chiffré, et
 // « 0 € si rien ne se vend ». Le 95 % porte sur ce que la plateforme verse
 // (assiette-95-option-b-13231 = A) : l'exemple nomme des plateformes qui ne
 // prennent rien au vendeur (RETENUE_PLATEFORME de l'application : vinted 0,
@@ -17,21 +17,21 @@ const DEPOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const HTML = fs.readFileSync(path.join(DEPOT, 'index.html'), 'utf8');
 const texte = (s) => s.replace(/<[^>]+>/g, '').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ');
 const bloc = (() => {
-  const m = HTML.match(/<div class="prix-bloc">([\s\S]*?)<\/div>\s*<\/section>/);
-  assert.ok(m, 'bloc prix-bloc introuvable');
+  const m = HTML.match(/<summary>Combien coûte le service \?<\/summary>([\s\S]*?)<\/details>/);
+  assert.ok(m, 'question sur le prix introuvable');
   return texte(m[1]);
 })();
 
 test('19279.1 : l\'exemple chiffré tombe juste (95 % de 50 €) sur une plateforme sans frais vendeur', () => {
-  assert.match(bloc, /se vend 50 €/);
+  assert.match(bloc, /vendu 50 €/);
   assert.match(bloc, /tu touches 47,50 €/);
   assert.equal(Math.round(50 * 0.95 * 100) / 100, 47.5);
-  assert.match(bloc, /Vinted ou leboncoin, qui ne prennent rien au vendeur/);
+  assert.match(bloc, /Vinted et leboncoin ne prennent rien au vendeur/);
   assert.doesNotMatch(bloc, /eBay/, 'eBay retient des frais vendeur : pas dans l\'exemple');
 });
 
-test('19279.2 : la comparaison et « 0 € si rien ne se vend »', () => {
-  assert.match(bloc, /les services qui vendent pour toi prennent de 20 à 60 %/);
+test('19279.2 : « 0 € si rien ne se vend », et plus de comparaison chiffrée aux concurrents', () => {
+  assert.doesNotMatch(HTML, /20 à 60 %/);
   assert.match(bloc, /0 € si rien ne se vend/);
 });
 
@@ -42,13 +42,13 @@ test('19279.3 : ni note ni schéma d\'avis, ni hébergement au domicile', () => 
   assert.doesNotMatch(page, /domicile|chez (nous|moi|Laurent)/i);
 });
 
-// Ticket 19284 (06/12/2026) : un seul avis réel, nommé avec accord écrit
-// (ligne avis-landing du registre des retours, 05/12/2026, Blaise). Texte
-// exact, prénom seul, aucune note.
-test('19284.1 : un seul avis, texte exact de Blaise, sans note', () => {
-  const m = [...HTML.matchAll(/<blockquote>([\s\S]*?)<\/blockquote>/g)];
-  assert.equal(m.length, 1);
-  const t = texte(m[0][1]);
-  assert.match(t, /« Une super application, efficace et très simple d'utilisation, étonnant que Debarras n'existe pas déjà ! »/);
-  assert.match(t, /Blaise, déposant, 5 décembre 2026/);
+// Des avis réels, nommés avec accord écrit au registre des retours : Blaise (05/12/2026, texte exact)
+// et Annick G. (06/12/2026, extrait continu du résumé qu'elle a accepté). Aucune note.
+test('19284.1 : deux avis, textes acceptés, sans note', () => {
+  const m = [...HTML.matchAll(/<blockquote>([\s\S]*?)<\/blockquote>/g)].map(x => texte(x[1]));
+  assert.equal(m.length, 2);
+  assert.match(m[0], /« En quelques jours, j'ai photographié presque tout ce qui m'encombrait, et tout est en ligne sur trois sites, avec des annonces claires et précises\. Maël me tient au courant et ne me pose une question que s'il ne peut pas y répondre lui-même\. »/);
+  assert.match(m[0], /Annick G\., 6 décembre 2026 \(extrait\)/);
+  assert.match(m[1], /« Une super application, efficace et très simple d'utilisation, étonnant que Debarras n'existe pas déjà ! »/);
+  assert.match(m[1], /Blaise, déposant, 5 décembre 2026/);
 });

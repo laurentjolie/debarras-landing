@@ -20,10 +20,10 @@ d = home + '/Agentic/debarras/data'
 os.makedirs(d)
 Image.new('RGB', (400, 500)).save(d + '/p.jpg')
 db = sqlite3.connect(d + '/debarras2.sqlite')
-db.executescript("create table ventes(id,canal,montant_cts,objet_id,etat);create table objets(id,titre);"
+db.executescript("create table ventes(id,canal,montant_cts,objet_id,etat,net_cts);create table objets(id,titre);"
                  "create table photos(objet_id,fichier,ecartee_le,rang);create table commissions_rendues(vente_id);")
 for i in ids:
-    db.execute("insert into ventes values(?,?,?,?,?)", (i + 100000, 'leboncoin', 1000, i, 'finalisée'))
+    db.execute("insert into ventes values(?,?,?,?,?,?)", (i + 100000, 'leboncoin', 1000, i, 'finalisée', 950))
     db.execute("insert into objets values(?,?)", (i, 'Essai'))
     db.execute("insert into photos values(?,?,?,?)", (i, 'p.jpg', None, 1))
 db.commit()
@@ -44,15 +44,15 @@ function rejouer(registre, commission = null) {
     ? JSON.parse(fs.readFileSync(path.join(depot, 'ventes-carrousel.json'), 'utf8')).ventes : null;
   return { ...r, ventes };
 }
-const ligne = (txt) => '## Journal\n| 25/12 | Essai | vente 100120 | ' + txt + ' |\n';
+const ligne = (txt) => '## Journal\n| 25/12 | Essai | vente 100136 | ' + txt + ' |\n';
 const bloque = (r) => { assert.notEqual(r.status, 0, 'le carrousel ne doit pas sortir'); assert.equal(r.ventes, null); };
-const sort = (r) => { assert.equal(r.status, 0, r.stderr); assert.equal(r.ventes.length, 23); };
+const sort = (r) => { assert.equal(r.status, 0, r.stderr); assert.equal(r.ventes.length, 7); };
 
-test('24100.1 « Demande refusée, acheteur non remboursé. » laisse sortir les 23 cartes', () => sort(rejouer(ligne('Demande refusée, acheteur non remboursé.'))));
-test('24100.2 « L’acheteur demande à être remboursé. » laisse sortir les 23 cartes', () => sort(rejouer(ligne('L’acheteur demande à être remboursé.'))));
+test('24100.1 « Demande refusée, acheteur non remboursé. » laisse sortir les 7 cartes', () => sort(rejouer(ligne('Demande refusée, acheteur non remboursé.'))));
+test('24100.2 « L’acheteur demande à être remboursé. » laisse sortir les 7 cartes', () => sort(rejouer(ligne('L’acheteur demande à être remboursé.'))));
 test('24100.3 « Remboursement effectué. » bloque sans commission rendue', () => bloque(rejouer(ligne('Remboursement effectué.'))));
 test('24100.4 « Prix intégralement remboursé. » bloque sans commission rendue', () => bloque(rejouer(ligne('Prix intégralement remboursé.'))));
-test('24100.5 la commission rendue seule bloque toujours', () => bloque(rejouer("## Journal\n", 100120)));
+test('24100.5 la commission rendue seule bloque toujours', () => bloque(rejouer("## Journal\n", 100136)));
 test('24100.6 le mot « remboursé » après une phrase de refus dans la même ligne ne masque pas un remboursement acté', () =>
   bloque(rejouer(ligne('Première demande refusée. Remboursement effectué le 24/12.'))));
 test('24100.7 le registre ne fuit pas dans la sortie', () => {

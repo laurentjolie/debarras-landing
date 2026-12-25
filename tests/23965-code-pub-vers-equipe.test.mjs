@@ -1,4 +1,4 @@
-// Ticket 23965 : depuis l'accueil marqué (?c=meta&d=parents-v1), chacun des trois liens
+// Ticket 23965 : depuis l'accueil marqué (?c=meta&d=parents-v1), chacun des liens
 // vers la page équipe, puis chacun des deux boutons d'accès de l'équipe, prépare
 // canal meta et code parents-v1 dans la demande. Exécute les vrais scripts, faux DOM.
 import { test } from 'node:test';
@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const IDX = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const EQ = fs.readFileSync(new URL('../equipe.html', import.meta.url), 'utf8');
 const SCRIPT = IDX.match(/<script>\n([\s\S]*?)\n<\/script>/)[1];
-const IDS = ['lien-equipe-1', 'lien-equipe-2', 'lien-equipe-3'];
+const IDS = [...IDX.matchAll(/<a id="(lien-equipe-\d)" href="equipe\.html"/g)].map(m => m[1]);
 
 async function ouvrir(url) {
   const el = (id) => ({ id, style: {}, textContent: '', className: '', hidden: true, attrs: {}, listeners: {}, files: [],
@@ -16,7 +16,7 @@ async function ouvrir(url) {
     setAttribute(k, v) { this.attrs[k] = v; }, querySelector() { return null; }, appendChild() {}, scrollIntoView() {},
     classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } } });
   const ids = ['repli', 'repli-texte', 'repli-motif', 'merci', 'controle', 'controle-titre', 'btn-envoyer', 'btn-copier', 'bloc-provenance-qui', 'form-acces',
-    'form-estimation', 'f-estimation-photo', 'btn-estimation', 'estimation-etat', 'estimation-resultat', 'estimation-prix', 'estimation-ligne', 'estimation-deposer', 'champ-provenance', ...IDS];
+    'form-estimation', 'f-estimation-photo', 'btn-estimation', 'estimation-etat', 'estimation-resultat', 'estimation-prix', 'estimation-ligne', 'estimation-deposer', 'champ-provenance', 'depot', 'depot-apercu', 'depot-titre', ...IDS];
   const els = new Map(ids.map(i => [i, el(i)]));
   els.get('form-acces').elements = { email: { value: 'test@example.invalid' }, conditions: { checked: true } };
   const posts = [];
@@ -48,9 +48,11 @@ async function envoyer(url) {
   return posts[0];
 }
 
-test('23965.1 accueil marqué : chacun des trois liens équipe puis chacun des deux boutons donne meta / parents-v1', async () => {
+test('23965.1 accueil marqué : chacun des liens équipe puis chacun des deux boutons donne meta / parents-v1', async () => {
   const accueil = new URL('https://debarras.app/?c=meta&d=parents-v1');
   const { els } = await ouvrir(accueil);
+  assert.equal(IDS.length, 2);
+  assert.equal((IDX.match(/href="equipe\.html/g) || []).length, IDS.length, 'aucun lien équipe sans identifiant');
   for (const id of IDS) {
     const href = els.get(id).attrs.href;
     assert.equal(href, 'equipe.html?c=meta&d=parents-v1', id);

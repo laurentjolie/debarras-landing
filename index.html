@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Débarras : vends tes objets sur leboncoin, Vinted et eBay sans t'en occuper</title>
-<meta name="description" content="Tu photographies l'objet. On écrit l'annonce, on publie sur leboncoin, Vinted et eBay, on répond aux acheteurs. Tu déposes le colis, tu touches l'argent.">
-<meta property="og:title" content="Débarras : tes objets se vendent sans que tu t'en occupes">
+<title>Débarras : une photo, et on s'occupe de vendre ton objet</title>
+<meta name="description" content="Prends ton objet en photo. On écrit l'annonce, on la publie sur leboncoin, Vinted et eBay, on répond aux acheteurs. 5 % de commission, 0 € si rien ne se vend.">
+<meta property="og:title" content="Prends une photo. On s'occupe de la vente.">
 <link rel="canonical" href="https://debarras.app/">
 <meta property="og:image" content="https://debarras.app/partage.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:description" content="Tes affaires se vendent pendant que tu fais autre chose.">
+<meta property="og:description" content="leboncoin, Vinted et eBay. 5 % de commission, 0 € si rien ne se vend.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://debarras.app/">
 <meta name="theme-color" content="#FFFFFF">
@@ -88,13 +88,6 @@
   .enveloppe { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
   @media (max-width: 640px) { .enveloppe { padding: 0 16px; } }
 
-  .etiquette {
-    font-size: 0.7rem;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--texte-tres-doux);
-  }
-
   /* ── Barre ─────────────────────────────────────────────────────────── */
   .barre {
     display: flex; align-items: center; justify-content: space-between;
@@ -169,12 +162,9 @@
     background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon);
     padding: 22px 20px 24px; display: grid; gap: 9px; align-content: start;
   }
-  .etape-capture { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: top;
-    border: 1px solid var(--bord); border-radius: calc(var(--rayon) - 4px); background: var(--carte); margin-bottom: 4px; }
   .etape .rang { font-size: 0.75rem; font-weight: 700; color: var(--or-texte); letter-spacing: .1em; }
   .etape h3 { font-size: 1.1rem; font-weight: 600; }
   .etape p { color: var(--texte-doux); font-size: 0.95rem; }
-  .etape .duree { font-size: 0.8rem; color: var(--texte-tres-doux); }
 
   /* APRES .etape, et pas avant : .etape pose le raccourci `border`, qui
      reinitialise border-color. A specificite egale, la derniere regle gagne ;
@@ -184,31 +174,11 @@
   .etape--toi { border-color: rgba(217,164,65,.55); background: #FDFAF2; }
   .etape--toi .rang::after { content: " · à toi"; color: var(--texte-tres-doux); font-weight: 600; }
 
-  /* ── L'étal ────────────────────────────────────────────────────────── */
-  .etal { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
-  @media (max-width: 700px) { .etal { grid-template-columns: 1fr; } }
-  .objet {
-    background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon);
-    padding: 20px; display: grid; gap: 9px; align-content: start;
-  }
-  .objet .haut { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .plateformes { display: flex; gap: 6px; flex-wrap: wrap; }
   .puce {
     font-size: 0.7rem; letter-spacing: .03em;
     background: var(--carte2); border: 1px solid var(--bord);
     border-radius: 999px; padding: 3px 10px; color: var(--texte-doux);
   }
-  .pastille {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 0.72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .pastille::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .pastille--vendu { color: var(--vert); }
-  .pastille--vente { color: var(--or-texte); }
-  .objet h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; }
-  .objet .prix { font-size: 0.95rem; color: var(--texte-tres-doux); }
-  .objet .prix b { font-weight: 700; color: var(--texte); font-size: 1.05rem; }
   /* ── Carrousel des ventes (ticket 21934) ────────────────────────────── */
   .carrousel { position: relative; }
   .carrousel-piste {
@@ -252,33 +222,9 @@
   .depot-titre { font-weight: 700; font-size: 1.05rem; }
   .depot-aide { font-size: .88rem; color: var(--texte-doux); max-width: 38ch; }
   .depot-apercu { max-width: 100%; max-height: 220px; border-radius: var(--rayon-sm); object-fit: contain; }
-  .depot-apercu[hidden], .depot--prise svg { display: none; }
-  .depot-nom { font-size: .85rem; color: var(--texte-doux); word-break: break-all; }
+  .depot-apercu[hidden] { display: none; }
   .etal-note { margin-top: 16px; font-size: 0.85rem; color: var(--texte-tres-doux); max-width: 62ch; }
 
-  /* ── Ce que tu ne fais plus ────────────────────────────────────────── */
-  .deux { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 44px; align-items: start; }
-  @media (max-width: 760px) { .deux { grid-template-columns: 1fr; gap: 28px; } }
-  .rayes { list-style: none; margin: 0; padding: 0; }
-  .rayes li {
-    padding: 13px 0; border-bottom: 1px solid var(--bord);
-    color: var(--texte-doux); display: flex; gap: 12px; align-items: baseline;
-  }
-  .rayes li:first-child { border-top: 1px solid var(--bord); }
-  .rayes .croix { color: var(--rouge); font-size: 0.9rem; }
-
-  /* ── Le prix ───────────────────────────────────────────────────────── */
-  .prix-bloc {
-    background: var(--carte2); border: 1px solid var(--bord); border-radius: var(--rayon);
-    padding: 32px; display: grid; gap: 12px;
-  }
-  @media (max-width: 640px) { .prix-bloc { padding: 24px 20px; } }
-  .prix-bloc .chiffre {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-weight: 800;
-    font-size: clamp(46px, 8vw, 70px); line-height: 1; letter-spacing: -0.04em;
-    color: var(--or-texte);
-  }
-  .prix-bloc p { color: var(--texte-doux); max-width: 52ch; }
   .avis-bloc blockquote { margin: 12px 0 0; max-width: 52ch; }
   .avis-bloc blockquote p { color: var(--texte-doux); margin: 0 0 8px; }
   .avis-bloc footer { font-size: 14px; color: var(--texte-doux); }
@@ -442,16 +388,49 @@
   .estimation-resultat { display: grid; gap: 10px; padding: 20px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--carte); }
   .estimation-prix { font-size: clamp(28px, 4vw, 40px); font-weight: 700; margin: 0; }
   .estimation-ligne { margin: 0; color: var(--texte-doux); }
+
+  /* Page du 25/12/2026 : la photo est le premier geste, les questions se déplient. */
+  .depot .bouton { pointer-events: none; }
+  .depot { padding: 20px 16px; }
+  .champ[hidden] { display: none; }
+  .photo-dite { font-size: .8rem; line-height: 1.45; color: var(--texte-tres-doux); }
+  .tarif { font-size: 1rem; color: var(--texte); margin: 0; }
+  .note a { color: var(--texte-doux); }
+  .estimation-net { font-weight: 600; margin: 0; }
+  details.question { display: block; padding: 0; }
+  details.question summary { cursor: pointer; font-weight: 600; min-height: 48px; padding: 14px 0; list-style-position: inside; }
+  details.question p { padding: 0 0 18px; }
+  .fondateurs { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .fondateurs img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+  .fondateurs p { flex: 1 1 260px; max-width: 60ch; color: var(--texte-doux); }
+  .avis-bloc { margin-top: 26px; display: grid; gap: 18px; }
+  /* Une fois le prix affiché, un seul bouton doré : « Le mettre en vente ». */
+  .depot--prise .bouton { background: var(--fond); border-color: var(--bord); }
+  .depot--prise .depot-aide { display: none; }
+  .depot--prise .depot-apercu { max-height: 150px; }
+  /* Le premier écran tient en 360 × 640 : photo, prix du service, sans défiler. */
+  @media (max-width: 640px) {
+    .ouverture { padding-top: 14px; }
+    .ouverture--preuve .texte { gap: 12px; }
+    .ouverture--preuve h1 { font-size: clamp(30px, 9vw, 36px); max-width: none; }
+    .accroche { font-size: 1rem; line-height: 1.45; }
+    .estimation { gap: 8px; }
+    .estimation-etat { min-height: 0; }
+    .depot { padding: 14px 12px; }
+    .depot-aide { line-height: 1.4; }
+    .photo-dite { font-size: .75rem; line-height: 1.4; }
+    .tarif { font-size: .95rem; line-height: 1.4; }
+  }
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Service","name":"débarras.app","url":"https://debarras.app/",
- "serviceType":"Logiciel d'aide à la vente en ligne","areaServed":{"@type":"Country","name":"France"},"inLanguage":"fr",
- "description":"Tu photographies l'objet ; une équipe d'agents d'IA écrit l'annonce, fixe le prix, publie sur leboncoin, Vinted et eBay et répond aux acheteurs. Quand c'est vendu, tu déposes le colis en point relais.",
+ "serviceType":"Vente d'objets d'occasion en ligne","areaServed":{"@type":"Country","name":"France"},"inLanguage":"fr",
+ "description":"Tu photographies l'objet ; des agents d'IA écrivent l'annonce, proposent un prix, publient sur leboncoin, Vinted et eBay et répondent aux acheteurs. Quand c'est vendu, tu déposes le colis en point relais.",
  "offers":{"@type":"Offer","description":"Pour une vente à distance conclue par Débarras, commission habituelle de 5 % de ce que la plateforme nous verse après ses éventuels frais vendeur, sans minimum ; le déposant reçoit les 95 % restants. Sans abonnement ni frais de dépôt ou de retrait. Rien n'est dû si l'objet ne se vend pas, ni sur une vente en main propre."},
  "provider":{"@type":"Organization","name":"débarras.app","url":"https://debarras.app/"}}
 </script>
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Comment je reçois l'argent ?", "acceptedAnswer": {"@type": "Answer", "text": "Quand l'objet est vendu, Débarras reçoit les fonds pour ton compte, retient sa commission de 5 % et te reverse les 95 % restants une fois les fonds disponibles chez la plateforme. Compte environ une semaine, sans engagement de délai. Pour une vente en main propre réglée en espèces, tu es payé directement : ni commission ni reversement."}}, {"@type": "Question", "name": "Est-ce que je peux vendre en main propre ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, si tu le veux. Par défaut, tout part par la poste. Dans Mon compte, tu peux activer la vente locale, objet par objet : Maël organise le rendez-vous avec l'acheteur, ton adresse n'est donnée qu'une fois le rendez-vous fixé, et Débarras ne prend aucune commission sur ces ventes."}}, {"@type": "Question", "name": "Qui garde mes objets ?", "acceptedAnswer": {"@type": "Answer", "text": "Toi. Ils restent chez toi jusqu'à la vente. On ne vient rien chercher, on ne stocke rien."}}, {"@type": "Question", "name": "Et si je trouve le prix trop bas ?", "acceptedAnswer": {"@type": "Answer", "text": "Tu fixes un prix plancher, et rien ne part en dessous. Une négociation qui passe sous ce prix est refusée, même automatiquement."}}, {"@type": "Question", "name": "C'est publié sous mon nom ou sous le vôtre ?", "acceptedAnswer": {"@type": "Answer", "text": "Sous un compte de dépôt géré par Débarras. Ton nom et tes coordonnées n'apparaissent pas dans l'annonce."}}, {"@type": "Question", "name": "Qui répond aux acheteurs ?", "acceptedAnswer": {"@type": "Answer", "text": "Nous, dans la messagerie de la plateforme. Tu es prévenu de ce qui se passe, tu n'as pas à suivre les fils."}}, {"@type": "Question", "name": "Qu'est-ce qui reste à ma charge ?", "acceptedAnswer": {"@type": "Answer", "text": "Une chose : emballer et déposer le colis quand l'objet est vendu. On te prévient dès la vente, on te donne le bon d'envoi, le point relais et la date limite, et on te le rappelle avant l'échéance. Le reste ne te demande rien."}}, {"@type": "Question", "name": "Et si mon objet ne part jamais ?", "acceptedAnswer": {"@type": "Answer", "text": "Il ne te coûte rien. On te dit au bout d'un moment que le prix ou l'objet n'intéresse personne, et tu décides : baisser, donner, ou reprendre."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Comment je reçois l'argent ?", "acceptedAnswer": {"@type": "Answer", "text": "Quand l'objet est vendu, Débarras reçoit les fonds pour ton compte, retient sa commission de 5 % et te reverse les 95 % restants une fois les fonds disponibles chez la plateforme. On t'envoie ta part avec Lydia : tu reçois un courriel ou un SMS avec un lien, rien à installer. Compte en général une à deux semaines après la vente, parfois plus, sans engagement de délai. Pour une vente en main propre réglée en espèces, tu es payé directement : ni commission ni reversement."}}, {"@type": "Question", "name": "Combien coûte le service ?", "acceptedAnswer": {"@type": "Answer", "text": "5 % de ce que la plateforme nous verse après ses éventuels frais vendeur, sans minimum, et tu reçois les 95 % restants. Vinted et leboncoin ne prennent rien au vendeur : vendu 50 €, tu touches 47,50 €. Pas d'abonnement, pas de frais de dépôt ni de retrait, 0 € si rien ne se vend. Aucune commission en main propre."}}, {"@type": "Question", "name": "En combien de temps ça se vend ?", "acceptedAnswer": {"@type": "Answer", "text": "On ne peut pas le promettre. Moins d'un objet sur cinq se vend dans son premier mois, d'autres prennent plus longtemps, certains ne partent jamais. Parmi ceux qui partent dans le mois, plus de la moitié partent en une semaine."}}, {"@type": "Question", "name": "Le prix peut-il baisser ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, mais jamais sous ton prix minimum. À partir de trois semaines, si personne ne s'intéresse à l'annonce, le prix baisse de 5 %, puis encore tous les dix jours. Ton prix minimum, c'est ce que tu veux toucher au moins, commission déduite. Tu peux le changer quand tu veux."}}, {"@type": "Question", "name": "Et si mon objet ne se vend pas ?", "acceptedAnswer": {"@type": "Answer", "text": "Tu ne dois rien. Quand le prix arrive à ton minimum, on te demande quoi faire : le garder en vente, baisser ou l'arrêter. Tu peux aussi retirer un objet à tout moment, gratuitement, tant qu'aucune offre n'est acceptée."}}, {"@type": "Question", "name": "Qu'est-ce que je dois faire, moi ?", "acceptedAnswer": {"@type": "Answer", "text": "Prendre les photos, répondre à une question de temps en temps (une mesure, un poids, une étiquette), puis emballer et déposer le colis avant la date indiquée. On te la rappelle."}}, {"@type": "Question", "name": "Qu'est-ce que je peux vendre ?", "acceptedAnswer": {"@type": "Answer", "text": "Ce qui tient dans un colis : vêtements, jouets, puériculture, livres, appareils, décoration. Pas d'armes, de médicaments, de tabac ni de contrefaçons."}}, {"@type": "Question", "name": "Est-ce que mon nom ou mon adresse apparaît ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. L'annonce est publiée depuis un compte de Débarras. On y lit ta ville, jamais ton nom, ton téléphone ni ton adresse."}}, {"@type": "Question", "name": "Je peux vendre en main propre ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, si tu l'actives dans ton compte. Maël transmet les messages jusqu'au rendez-vous, l'acheteur te paie le plus souvent en espèces, et on ne prend aucune commission."}}, {"@type": "Question", "name": "Il faut installer une application ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Débarras s'ouvre dans le navigateur de ton téléphone. Tu peux l'ajouter à ton écran d'accueil si tu veux."}}]}</script>
 </head>
 <body>
 
@@ -460,425 +439,224 @@
   <nav class="barre">
     <a class="marque" href="#"><img src="logotype.svg" alt="Débarras" width="111" height="30"></a>
     <span class="nav-droite">
-      <a class="lien-nav" id="lien-equipe-1" href="equipe.html">L'équipe</a>
       <a class="lien-nav lien-compte" href="https://app.debarras.app">J'ai déjà un compte</a>
-      <a class="bouton" href="#acces">Commencer</a>
     </span>
   </nav>
 
-  <header class="ouverture ouverture--preuve">
+  <header class="ouverture ouverture--preuve" id="estimation">
     <div class="texte">
-      <span class="etiquette">Une application faite par deux parents · en bêta</span>
-      <h1 class="titrage">Tes affaires se vendent <em>pendant que tu fais autre chose.</em></h1>
+      <h1 class="titrage">Prends une photo. <em>On s'occupe de la vente.</em></h1>
       <p class="accroche">
-        Débarras est une application. Tu photographies l'objet avec ton téléphone ; on
-        écrit l'annonce, on fixe le prix avec toi, on publie sur leboncoin, Vinted et eBay
-        et on répond aux acheteurs. Quand c'est vendu, tu déposes le colis en point relais.
+        On écrit l'annonce, on la publie sur leboncoin, Vinted et eBay, et on répond aux
+        acheteurs. Quand c'est vendu, tu déposes le colis.
       </p>
-      <div class="actions">
-        <a class="bouton bouton--large" href="#acces">Commencer avec une photo</a>
-        <span class="note">Ton code arrive par courriel.</span>
-      </div>
+      <form class="estimation" id="form-estimation" novalidate>
+        <label class="depot" id="depot" for="f-estimation-photo">
+          <img class="depot-apercu" id="depot-apercu" alt="Ta photo" hidden>
+          <span class="bouton bouton--large" id="depot-titre">Commencer avec une photo</span>
+          <span class="depot-aide">Tu vois tout de suite combien ton objet peut valoir. Sans compte, gratuit.</span>
+          <input id="f-estimation-photo" type="file" accept="image/*">
+        </label>
+        <p class="photo-dite" id="estimation-photo-dite">Ta photo est lue par une IA (Anthropic, aux États-Unis), puis effacée dans les 24 heures. Si tu t’inscris pour déposer cet objet, on la garde 30 jours au plus.</p>
+        <p class="estimation-etat" id="estimation-etat" role="status" aria-live="polite"></p>
+        <div class="estimation-resultat" id="estimation-resultat" hidden>
+          <p class="estimation-prix" id="estimation-prix"></p>
+          <p class="estimation-net" id="estimation-net"></p>
+          <p class="estimation-ligne" id="estimation-ligne"></p>
+          <a class="bouton bouton--large" id="estimation-deposer" href="#acces">Le mettre en vente</a>
+          <p class="estimation-ligne">C'est une estimation d'après ta photo. Le prix définitif, tu peux le changer.</p>
+        </div>
+      </form>
+      <p class="tarif"><b>0 € si rien ne se vend.</b> 5 % de commission sur les objets vendus.</p>
+      <p class="note"><a href="#acces">Commencer sans photo</a></p>
     </div>
   </header>
 
-  <section class="section section--haut" id="estimation">
-    <div class="titre">
-      <span class="etiquette">Sans compte</span>
-      <h2 class="titrage">Combien vaut ton objet ?</h2>
-    </div>
-    <form class="estimation" id="form-estimation" novalidate>
-      <label class="depot" id="depot" for="f-estimation-photo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>
-        <img class="depot-apercu" id="depot-apercu" alt="Aperçu de la photo choisie" hidden>
-        <span class="depot-titre" id="depot-titre">Prends ou choisis une photo</span>
-        <span class="depot-aide">JPEG, PNG ou WebP, 3 Mo au plus. Sur ordinateur, glisse-la ici.</span>
-        <span class="depot-nom" id="depot-nom"></span>
-        <input id="f-estimation-photo" type="file" accept="image/jpeg,image/png,image/webp">
-      </label>
-      <button class="bouton" type="submit" id="btn-estimation">Estimer cet objet</button>
-      <p class="estimation-ligne" id="estimation-photo-dite">Ta photo est lue par une IA (Anthropic, aux États-Unis), puis effacée dans les 24 heures. Si tu t’inscris pour déposer cet objet, on la garde 30 jours au plus.</p>
-      <p class="estimation-etat" id="estimation-etat" role="status" aria-live="polite"></p>
-      <div class="estimation-resultat" id="estimation-resultat" hidden>
-        <p class="estimation-prix" id="estimation-prix"></p>
-        <p class="estimation-ligne" id="estimation-ligne"></p>
-        <a class="bouton bouton--large" id="estimation-deposer" href="#acces">Déposer cet objet</a>
-      </div>
-    </form>
-  </section>
-
-  <section class="section">
-    <div class="titre">
-      <span class="etiquette">Pourquoi passer par nous</span>
-      <h2 class="titrage">Trois choses changent quand tu ne vends plus seul.</h2>
-    </div>
+  <section class="section section--haut">
+    <div class="titre"><h2 class="titrage">Combien, qui, quand.</h2></div>
     <div class="promesses">
       <article class="promesse">
-        <h3 class="titrage">Tu gagnes plus</h3>
-        <p>Un prix estimé pour cet objet-là, et une négociation qui ne descend jamais
-           sous le plancher que tu as fixé.</p>
+        <h3 class="titrage">Combien tu touches</h3>
+        <p>Vendu 20 € sur Vinted ou leboncoin, tu touches 19 €. L'acheteur paie le port en plus.</p>
       </article>
       <article class="promesse">
-        <h3 class="titrage">Tu vends plus d'objets</h3>
-        <p>Ceux que tu n'aurais jamais mis en ligne partent aussi : une photo suffit
-           pour leboncoin, Vinted et eBay.</p>
+        <h3 class="titrage">Qui envoie</h3>
+        <p>Toi. On te donne le bon d'envoi, tu emballes et tu déposes le colis en point relais.
+           Jusque-là, l'objet reste chez toi.</p>
       </article>
       <article class="promesse">
-        <h3 class="titrage">Tu vends plus vite</h3>
-        <p>L'annonce part tout de suite sur les trois plateformes, et l'acheteur qui
-           écrit a une réponse sans attendre.</p>
+        <h3 class="titrage">Combien de temps</h3>
+        <p>L'annonce est prête en quelques minutes. La vente prend de quelques jours à
+           plusieurs mois. L'argent arrive en général une à deux semaines après la vente.</p>
       </article>
     </div>
   </section>
 
   <section class="section">
-    <div class="titre">
-      <span class="etiquette">Le parcours d'un objet</span>
-      <h2 class="titrage">Quatre étapes, dont deux seulement sont les tiennes.</h2>
-    </div>
-    <div class="etapes">
-      <article class="etape etape--toi">
-        <img class="etape-capture" src="captures/etape-01.webp" width="468" height="585" loading="lazy" alt="Écran de l'app : « Prends ton objet en photo », avec les boutons pour prendre la photo ou la choisir dans la galerie">
-        <span class="rang">01</span>
-        <h3>Tu prends la photo</h3>
-        <p>Depuis ton téléphone, dans ton salon, sans studio ni fond blanc. On te dit
-           tout de suite si la photo suffit ou s'il en faut une autre.</p>
-        <span class="duree">Une dizaine de secondes par objet</span>
-      </article>
-      <article class="etape">
-        <img class="etape-capture" src="captures/etape-02.webp" width="468" height="585" loading="lazy" alt="Écran de l'app : la fiche rédigée d'une veste en jean, avec son titre et sa description">
-        <span class="rang">02</span>
-        <h3>On rédige et on publie</h3>
-        <p>Titre, description, catégorie, état, prix, prix plancher. L'annonce part sur
-           leboncoin, Vinted et eBay selon ce qui se vend le mieux pour cet objet.</p>
-        <span class="duree">Tu n'as rien à faire à cette étape</span>
-      </article>
-      <article class="etape etape--toi">
-        <img class="etape-capture" src="captures/etape-03.webp" width="468" height="585" loading="lazy" alt="Écran de l'app : le bon d'envoi Mondial Relay avec son QR code, version démonstration">
-        <span class="rang">03</span>
-        <h3>Tu déposes le colis</h3>
-        <p>Par défaut, tout part par la poste (la main propre est possible si tu
-           actives la vente locale). Quand l'objet est vendu,
-           c'est toi qui l'emballes et qui le déposes en point relais. On te dit où,
-           et avant quelle date. Le bon d'envoi est prêt.</p>
-        <span class="duree">Trois jours en général, et on te le rappelle</span>
-      </article>
-      <article class="etape">
-        <img class="etape-capture" src="captures/etape-04.webp" width="468" height="585" loading="lazy" alt="Écran de l'app : l'onglet Terminés, avec le total reçu et une lampe vendue 38 euros">
-        <span class="rang">04</span>
-        <h3>Tu es payé</h3>
-        <p>On répond aux acheteurs, on tient les négociations au-dessus de ton prix
-           plancher, on suit le colis jusqu'à l'arrivée. Tu récupères l'argent de la
-           vente.</p>
-        <span class="duree">Le délai dépend de l'objet</span>
-      </article>
-    </div>
-    <!-- Ticket 15070 (audit 14289, changement 5) : un bouton au milieu de la page. -->
-    <div class="actions" style="margin-top:28px">
-      <a class="bouton bouton--large" href="#acces">Commencer avec une photo</a>
-      <span class="note">Ton code arrive par courriel.</span>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="titre">
-      <span class="etiquette">Ce qui est passé par là</span>
-      <h2 class="titrage">De vrais objets, de vrais prix.</h2>
-    </div>
-    <!-- CARROUSEL-DEBUT : écrit par outils/generer-carrousel.mjs depuis ventes-carrousel.json (ventes finalisées, prix réellement obtenus) -->
+    <div class="titre"><h2 class="titrage">Vendu combien, touché combien.</h2></div>
+    <!-- CARROUSEL-DEBUT : écrit par outils/generer-carrousel.mjs depuis ventes-carrousel.json (ventes finalisées et versées) -->
     <div class="carrousel">
       <button type="button" id="carrousel-prec" class="carrousel-fleche carrousel-fleche--prec" aria-label="Objets précédents">‹</button>
       <div class="carrousel-piste" id="carrousel-piste" role="region" aria-label="Objets vendus" tabindex="0">
-        <article class="vente" data-vente="120000">
-          <img src="ventes/120.webp" width="400" height="500" loading="lazy" decoding="async" alt="Dracaufeu Charizard 4/102 Set de Base Wizards FR PCA 2 | Base Set Unlimited">
-          <div class="vente-corps">
-            <span class="puce">leboncoin</span>
-            <h3>Dracaufeu Charizard 4/102 Set de Base Wizards FR PCA 2 | Base Set Unlimited</h3>
-            <p class="prix mono">Vendu <b>360 €</b></p>
-          </div>
-        </article>
-        <article class="vente" data-vente="164058">
-          <img src="ventes/197.webp" width="400" height="500" loading="lazy" decoding="async" alt="Caméscope Panasonic HX-WA10 Full HD avec carte microSD 64 Go">
-          <div class="vente-corps">
-            <span class="puce">Vinted</span>
-            <h3>Caméscope Panasonic HX-WA10 Full HD avec carte microSD 64 Go</h3>
-            <p class="prix mono">Vendu <b>70 €</b></p>
-          </div>
-        </article>
-        <article class="vente" data-vente="164030">
-          <img src="ventes/227.webp" width="400" height="500" loading="lazy" decoding="async" alt="Adaptateur Apple Thunderbolt 2 vers FireWire 800, blanc">
-          <div class="vente-corps">
-            <span class="puce">leboncoin</span>
-            <h3>Adaptateur Apple Thunderbolt 2 vers FireWire 800, blanc</h3>
-            <p class="prix mono">Vendu <b>55 €</b></p>
-          </div>
-        </article>
-        <article class="vente" data-vente="164055">
-          <img src="ventes/304.webp" width="400" height="500" loading="lazy" decoding="async" alt="Montre Casio Edifice Wave Ceptor radio-pilotée, Tough Solar, bracelet acier">
-          <div class="vente-corps">
-            <span class="puce">leboncoin</span>
-            <h3>Montre Casio Edifice Wave Ceptor radio-pilotée, Tough Solar, bracelet acier</h3>
-            <p class="prix mono">Vendu <b>45 €</b></p>
-          </div>
-        </article>
-        <article class="vente" data-vente="3000">
-          <img src="ventes/3.webp" width="400" height="500" loading="lazy" decoding="async" alt="Skateboard Bart Simpson &quot;Vehicle of Destruction&quot; – licence officielle The Simpsons – années 1990">
-          <div class="vente-corps">
-            <span class="puce">leboncoin</span>
-            <h3>Skateboard Bart Simpson &quot;Vehicle of Destruction&quot; – licence officielle The Simpsons – années 1990</h3>
-            <p class="prix mono">Vendu <b>40 €</b></p>
-          </div>
-        </article>
         <article class="vente" data-vente="164057">
-          <img src="ventes/310.webp" width="400" height="500" loading="lazy" decoding="async" alt="Siège vélo avant enfant Urban Iki, 9 à 15 kg, neuf">
+          <img src="ventes/310.webp" width="400" height="500" loading="lazy" decoding="async" alt="Siège vélo enfant Urban Iki">
           <div class="vente-corps">
             <span class="puce">Vinted</span>
-            <h3>Siège vélo avant enfant Urban Iki, 9 à 15 kg, neuf</h3>
-            <p class="prix mono">Vendu <b>35 €</b></p>
-          </div>
-        </article>
-        <article class="vente" data-vente="164044">
-          <img src="ventes/270.webp" width="400" height="500" loading="lazy" decoding="async" alt="Pull col rond Asphalte femme rouge taille S, 100 % laine mérinos">
-          <div class="vente-corps">
-            <span class="puce">Vinted</span>
-            <h3>Pull col rond Asphalte femme rouge taille S, 100 % laine mérinos</h3>
-            <p class="prix mono">Vendu <b>25 €</b></p>
-          </div>
-        </article>
-        <article class="vente" data-vente="164070">
-          <img src="ventes/367.webp" width="400" height="500" loading="lazy" decoding="async" alt="Bottines montantes Tamaris bleu marine fourrées, pointure 42">
-          <div class="vente-corps">
-            <span class="puce">Vinted</span>
-            <h3>Bottines montantes Tamaris bleu marine fourrées, pointure 42</h3>
-            <p class="prix mono">Vendu <b>22,88 €</b></p>
-          </div>
-        </article>
-        <article class="vente" data-vente="164031">
-          <img src="ventes/208.webp" width="400" height="500" loading="lazy" decoding="async" alt="Chemise Superdry Vintage Tailored Oxford homme taille L, bleu marine à micro-pois">
-          <div class="vente-corps">
-            <span class="puce">leboncoin</span>
-            <h3>Chemise Superdry Vintage Tailored Oxford homme taille L, bleu marine à micro-pois</h3>
-            <p class="prix mono">Vendu <b>14,40 €</b></p>
-          </div>
-        </article>
-        <article class="vente" data-vente="164056">
-          <img src="ventes/319.webp" width="400" height="500" loading="lazy" decoding="async" alt="Poncho Caroll Cachemire rose pâle, taille unique">
-          <div class="vente-corps">
-            <span class="puce">leboncoin</span>
-            <h3>Poncho Caroll Cachemire rose pâle, taille unique</h3>
-            <p class="prix mono">Vendu <b>20 €</b></p>
-          </div>
-        </article>
-        <article class="vente" data-vente="164071">
-          <img src="ventes/320.webp" width="400" height="500" loading="lazy" decoding="async" alt="Gilet long femme en maille bleu marine, bords frangés et ceinture">
-          <div class="vente-corps">
-            <span class="puce">Vinted</span>
-            <h3>Gilet long femme en maille bleu marine, bords frangés et ceinture</h3>
-            <p class="prix mono">Vendu <b>8 €</b></p>
-          </div>
-        </article>
-        <article class="vente" data-vente="164062">
-          <img src="ventes/251.webp" width="400" height="500" loading="lazy" decoding="async" alt="Lot de 48 bougies parfumées fleur de coton">
-          <div class="vente-corps">
-            <span class="puce">leboncoin</span>
-            <h3>Lot de 48 bougies parfumées fleur de coton</h3>
-            <p class="prix mono">Vendu <b>30 €</b></p>
+            <h3>Siège vélo enfant Urban Iki</h3>
+            <p class="prix">Vendu <b>35 €</b><br>Touché <b>33,25 €</b></p>
           </div>
         </article>
         <article class="vente" data-vente="164008">
-          <img src="ventes/136.webp" width="400" height="500" loading="lazy" decoding="async" alt="Tente de jeu enfant Moulin Roty thème jungle avec sac de rangement">
+          <img src="ventes/136.webp" width="400" height="500" loading="lazy" decoding="async" alt="Tente de jeu Moulin Roty">
           <div class="vente-corps">
             <span class="puce">Vinted</span>
-            <h3>Tente de jeu enfant Moulin Roty thème jungle avec sac de rangement</h3>
-            <p class="prix mono">Vendu <b>20 €</b></p>
-          </div>
-        </article>
-        <article class="vente" data-vente="8000">
-          <img src="ventes/8.webp" width="400" height="500" loading="lazy" decoding="async" alt="Papillon naturel incrusté en résine transparente">
-          <div class="vente-corps">
-            <span class="puce">Vinted</span>
-            <h3>Papillon naturel incrusté en résine transparente</h3>
-            <p class="prix mono">Vendu <b>12 €</b></p>
-          </div>
-        </article>
-        <article class="vente" data-vente="164039">
-          <img src="ventes/249.webp" width="400" height="500" loading="lazy" decoding="async" alt="Lot de 24 bougies cylindriques Starpak jaunes, 60 x 115 mm, dont 5 neuves">
-          <div class="vente-corps">
-            <span class="puce">Vinted</span>
-            <h3>Lot de 24 bougies cylindriques Starpak jaunes, 60 x 115 mm, dont 5 neuves</h3>
-            <p class="prix mono">Vendu <b>10 €</b></p>
-          </div>
-        </article>
-        <article class="vente" data-vente="164015">
-          <img src="ventes/126.webp" width="400" height="500" loading="lazy" decoding="async" alt="Boîte à déjeuner Monbento motif ginkgo bleue — avec sangle">
-          <div class="vente-corps">
-            <span class="puce">Vinted</span>
-            <h3>Boîte à déjeuner Monbento motif ginkgo bleue — avec sangle</h3>
-            <p class="prix mono">Vendu <b>9 €</b></p>
+            <h3>Tente de jeu Moulin Roty</h3>
+            <p class="prix">Vendu <b>20 €</b><br>Touché <b>19 €</b></p>
           </div>
         </article>
         <article class="vente" data-vente="164010">
-          <img src="ventes/129.webp" width="400" height="500" loading="lazy" decoding="async" alt="Jeu HABA Puste Kuchen – Le Gâteau d'Anniversaire – complet">
+          <img src="ventes/129.webp" width="400" height="500" loading="lazy" decoding="async" alt="Jeu HABA, complet">
           <div class="vente-corps">
             <span class="puce">Vinted</span>
-            <h3>Jeu HABA Puste Kuchen – Le Gâteau d'Anniversaire – complet</h3>
-            <p class="prix mono">Vendu <b>5 €</b></p>
+            <h3>Jeu HABA, complet</h3>
+            <p class="prix">Vendu <b>5 €</b><br>Touché <b>4,75 €</b></p>
           </div>
         </article>
-        <article class="vente" data-vente="164052">
-          <img src="ventes/307.webp" width="400" height="500" loading="lazy" decoding="async" alt="Lot de 3 serrures à encastrer avec 2 clés">
+        <article class="vente" data-vente="164044">
+          <img src="ventes/270.webp" width="400" height="500" loading="lazy" decoding="async" alt="Pull Asphalte en laine mérinos">
           <div class="vente-corps">
-            <span class="puce">eBay</span>
-            <h3>Lot de 3 serrures à encastrer avec 2 clés</h3>
-            <p class="prix mono">Vendu <b>13,86 €</b></p>
+            <span class="puce">Vinted</span>
+            <h3>Pull Asphalte en laine mérinos</h3>
+            <p class="prix">Vendu <b>25 €</b><br>Touché <b>23,75 €</b></p>
           </div>
         </article>
-        <article class="vente" data-vente="164061">
-          <img src="ventes/282.webp" width="400" height="500" loading="lazy" decoding="async" alt="Blu-ray Les Crimes du futur, David Cronenberg, édition Metropolitan">
+        <article class="vente" data-vente="164015">
+          <img src="ventes/126.webp" width="400" height="500" loading="lazy" decoding="async" alt="Boîte à déjeuner Monbento">
           <div class="vente-corps">
-            <span class="puce">eBay</span>
-            <h3>Blu-ray Les Crimes du futur, David Cronenberg, édition Metropolitan</h3>
-            <p class="prix mono">Vendu <b>7,53 €</b></p>
+            <span class="puce">Vinted</span>
+            <h3>Boîte à déjeuner Monbento</h3>
+            <p class="prix">Vendu <b>9 €</b><br>Touché <b>8,55 €</b></p>
           </div>
         </article>
-        <article class="vente" data-vente="164045">
-          <img src="ventes/283.webp" width="400" height="500" loading="lazy" decoding="async" alt="Blu-ray Les Veuves (Widows), film de Steve McQueen">
+        <article class="vente" data-vente="164055">
+          <img src="ventes/304.webp" width="400" height="500" loading="lazy" decoding="async" alt="Montre Casio Edifice">
           <div class="vente-corps">
             <span class="puce">leboncoin</span>
-            <h3>Blu-ray Les Veuves (Widows), film de Steve McQueen</h3>
-            <p class="prix mono">Vendu <b>4 €</b></p>
+            <h3>Montre Casio Edifice</h3>
+            <p class="prix">Vendu <b>45 €</b><br>Touché <b>42,75 €</b></p>
           </div>
         </article>
-        <article class="vente" data-vente="164060">
-          <img src="ventes/296.webp" width="400" height="500" loading="lazy" decoding="async" alt="Blu-ray Le Juge avec Robert Downey Jr. et Robert Duvall">
+        <article class="vente" data-vente="164058">
+          <img src="ventes/197.webp" width="400" height="500" loading="lazy" decoding="async" alt="Caméscope Panasonic">
           <div class="vente-corps">
             <span class="puce">Vinted</span>
-            <h3>Blu-ray Le Juge avec Robert Downey Jr. et Robert Duvall</h3>
-            <p class="prix mono">Vendu <b>3,50 €</b></p>
-          </div>
-        </article>
-        <article class="vente" data-vente="164035">
-          <img src="ventes/230.webp" width="400" height="500" loading="lazy" decoding="async" alt="Adaptateur de voyage UK avec USB-A et USB-C, OL-508C, blanc">
-          <div class="vente-corps">
-            <span class="puce">Vinted</span>
-            <h3>Adaptateur de voyage UK avec USB-A et USB-C, OL-508C, blanc</h3>
-            <p class="prix mono">Vendu <b>6 €</b></p>
-          </div>
-        </article>
-        <article class="vente" data-vente="164075">
-          <img src="ventes/45.webp" width="400" height="500" loading="lazy" decoding="async" alt="Animal sauteur gonflable chien bleu Ludi jouet enfant">
-          <div class="vente-corps">
-            <span class="puce">Vinted</span>
-            <h3>Animal sauteur gonflable chien bleu Ludi jouet enfant</h3>
-            <p class="prix mono">Vendu <b>7,50 €</b></p>
+            <h3>Caméscope Panasonic</h3>
+            <p class="prix">Vendu <b>70 €</b><br>Touché <b>66,50 €</b></p>
           </div>
         </article>
       </div>
       <button type="button" id="carrousel-suiv" class="carrousel-fleche carrousel-fleche--suiv" aria-label="Objets suivants">›</button>
     </div>
-    <p class="etal-note">
-      23 objets réellement vendus grâce à l'application. Les prix sont ceux
-      réellement obtenus, pas des exemples.
-    </p>
+    <p class="etal-note">Sept vraies ventes, dont trois objets à nous. La moitié de nos ventes se font entre 6 et 21 €.</p>
     <!-- CARROUSEL-FIN -->
   </section>
 
   <section class="section">
-    <div class="deux">
-      <div class="titre" style="margin:0">
-        <span class="etiquette">Ce que tu arrêtes de faire</span>
-        <h2 class="titrage">Le travail que personne n'a envie de faire un dimanche soir.</h2>
-      </div>
-      <ul class="rayes">
-        <li><span class="croix">✕</span> Écrire un titre qui ressort dans les résultats</li>
-        <li><span class="croix">✕</span> Chercher combien ça vaut vraiment</li>
-        <li><span class="croix">✕</span> Recommencer l'annonce sur chaque plateforme</li>
-        <li><span class="croix">✕</span> Répondre à « toujours disponible ? » douze fois</li>
-        <li><span class="croix">✕</span> Négocier, et céder trop bas parce qu'on en a assez</li>
-        <li><span class="croix">✕</span> Guetter le délai d'expédition : on te donne la date et on te la rappelle</li>
-      </ul>
+    <div class="titre"><h2 class="titrage">Comment ça se passe.</h2></div>
+    <div class="etapes">
+      <article class="etape etape--toi">
+        <span class="rang">1</span>
+        <h3>Tu prends l'objet en photo</h3>
+        <p>Une photo pour commencer, deux ou trois si l'objet a une étiquette ou un défaut.</p>
+      </article>
+      <article class="etape">
+        <span class="rang">2</span>
+        <h3>On écrit l'annonce</h3>
+        <p>Tu relis, tu changes ce que tu veux, tu choisis ton prix minimum. Tu la publies d'un
+           geste, sinon elle part toute seule le lendemain.</p>
+      </article>
+      <article class="etape">
+        <span class="rang">3</span>
+        <h3>On répond et on négocie</h3>
+        <p>Jamais sous ton prix minimum. On te pose une question seulement si la réponse n'est
+           pas dans l'annonce.</p>
+      </article>
+      <article class="etape etape--toi">
+        <span class="rang">4</span>
+        <h3>Tu déposes le colis</h3>
+        <p>Le bon d'envoi porte la date limite : 3 jours sur leboncoin, 5 jours ouvrés sur
+           Vinted. Ensuite, on t'envoie ta part.</p>
+      </article>
     </div>
   </section>
 
   <section class="section">
-    <div class="prix-bloc">
-      <span class="etiquette">Ce que ça coûte</span>
-      <div class="chiffre mono">5&nbsp;%</div>
-      <p>
-        Ton objet se vend 50 € sur Vinted ou leboncoin, qui ne prennent rien au
-        vendeur : <b>tu touches 47,50 €</b>. Ailleurs, les services qui vendent pour
-        toi prennent de 20 à 60 %.
-      </p>
-      <p>
-        Pour une vente à distance conclue par Débarras, notre commission habituelle
-        est de 5 % de ce que la plateforme nous verse après ses éventuels frais
-        vendeur, sans minimum, et tu reçois les 95 % restants. Rien en vente en main propre.
-      </p>
-      <p>
-        Pas d'abonnement, pas de frais de dépôt ni de retrait. <b>0 € si rien ne se vend.</b>
-      </p>
+    <div class="titre"><h2 class="titrage">Qui est derrière.</h2></div>
+    <div class="fondateurs">
+      <img src="equipe/laurent.jpg" width="96" height="96" loading="lazy" alt="Portrait dessiné de Laurent">
+      <img src="equipe/lucile.jpg" width="96" height="96" loading="lazy" alt="Portrait dessiné de Lucile">
+      <p>Laurent et Lucile, deux parents. On avait trop d'affaires et pas le temps de les vendre une par une,
+         alors on a fait cette application. Des agents d'intelligence artificielle écrivent les
+         annonces et répondent aux acheteurs. Nous, on fixe les règles et on s'occupe de l'argent.
+         Débarras est en bêta. <a id="lien-equipe-1" href="equipe.html">Voir toute l'équipe</a></p>
     </div>
-  </section>
-
-  <section class="section">
     <div class="avis-bloc">
-      <span class="etiquette">Ce qu'en dit un déposant</span>
       <blockquote>
-        <p>« Une super application, efficace et très simple d'utilisation, étonnant que Debarras n'existe pas déjà ! »</p>
+        <p>« En quelques jours, j'ai photographié presque tout ce qui m'encombrait, et tout est en ligne
+           sur trois sites, avec des annonces claires et précises. Maël me tient au courant et ne me pose
+           une question que s'il ne peut pas y répondre lui-même.&nbsp;»</p>
+        <footer>Annick G., 6 décembre 2026 (extrait)</footer>
+      </blockquote>
+      <blockquote>
+        <p>« Une super application, efficace et très simple d'utilisation, étonnant que Debarras n'existe pas déjà&nbsp;!&nbsp;»</p>
         <footer>Blaise, déposant, 5 décembre 2026</footer>
       </blockquote>
     </div>
   </section>
 
   <section class="section">
-    <div class="titre">
-      <span class="etiquette">Questions</span>
-      <h2 class="titrage">Ce qu'on nous demande.</h2>
-    </div>
+    <div class="titre"><h2 class="titrage">Tes questions.</h2></div>
     <div>
-      <div class="question">
-        <h3>Comment je reçois l'argent ?</h3>
-        <p>Quand l'objet est vendu, Débarras reçoit les fonds pour ton compte, retient sa commission de 5 % et te reverse les 95 % restants une fois les fonds disponibles chez la plateforme. Compte environ une semaine, sans engagement de délai. Pour une vente en main propre réglée en espèces, tu es payé directement : ni commission ni reversement.</p>
-      </div>
-      <div class="question">
-        <h3>Est-ce que je peux vendre en main propre ?</h3>
-        <p>Oui, si tu le veux. Par défaut, <strong>tout part par la poste</strong>. Dans
-           Mon compte, tu peux activer la vente locale, objet par objet : Maël organise
-           le rendez-vous avec l'acheteur, ton adresse n'est donnée qu'une fois le
-           rendez-vous fixé, et Débarras ne prend aucune commission sur ces ventes.</p>
-      </div>
-      <div class="question">
-        <h3>Qui garde mes objets ?</h3>
-        <p>Toi. Ils restent chez toi jusqu'à la vente. On ne vient rien chercher, on ne
-           stocke rien.</p>
-      </div>
-      <div class="question">
-        <h3>Et si je trouve le prix trop bas ?</h3>
-        <p>Tu fixes un prix plancher, et rien ne part en dessous. Une négociation qui
-           passe sous ce prix est refusée, même automatiquement.</p>
-      </div>
-      <div class="question">
-        <h3>C'est publié sous mon nom ou sous le vôtre ?</h3>
-        <p>Sous un compte de dépôt géré par Débarras. Ton nom et tes coordonnées
-           n'apparaissent pas dans l'annonce.</p>
-      </div>
-      <div class="question">
-        <h3>Qui répond aux acheteurs ?</h3>
-        <p>Nous, dans la messagerie de la plateforme. Tu es prévenu de ce qui se passe,
-           tu n'as pas à suivre les fils.</p>
-      </div>
-      <div class="question">
-        <h3>Qu'est-ce qui reste à ma charge ?</h3>
-        <p>Une chose : <strong>emballer et déposer le colis</strong> quand l'objet est
-           vendu. On te prévient dès la vente, on te donne le bon d'envoi, le point
-           relais et la date limite, et on te le rappelle avant l'échéance. Le reste ne
-           te demande rien.</p>
-      </div>
-      <div class="question">
-        <h3>Et si mon objet ne part jamais ?</h3>
-        <p>Il ne te coûte rien. On te dit au bout d'un moment que le prix ou l'objet
-           n'intéresse personne, et tu décides : baisser, donner, ou reprendre.</p>
-      </div>
+      <details class="question">
+        <summary>Comment je reçois l'argent ?</summary>
+        <p>Quand l'objet est vendu, Débarras reçoit les fonds pour ton compte, retient sa commission de 5 % et te reverse les 95 % restants une fois les fonds disponibles chez la plateforme. On t'envoie ta part avec Lydia : tu reçois un courriel ou un SMS avec un lien, rien à installer. Compte en général une à deux semaines après la vente, parfois plus, sans engagement de délai. Pour une vente en main propre réglée en espèces, tu es payé directement : ni commission ni reversement.</p>
+      </details>
+      <details class="question">
+        <summary>Combien coûte le service ?</summary>
+        <p>5 % de ce que la plateforme nous verse après ses éventuels frais vendeur, sans minimum, et tu reçois les 95 % restants. Vinted et leboncoin ne prennent rien au vendeur : vendu 50 €, tu touches 47,50 €. Pas d'abonnement, pas de frais de dépôt ni de retrait, 0 € si rien ne se vend. Aucune commission en main propre.</p>
+      </details>
+      <details class="question">
+        <summary>En combien de temps ça se vend ?</summary>
+        <p>On ne peut pas le promettre. Moins d'un objet sur cinq se vend dans son premier mois, d'autres prennent plus longtemps, certains ne partent jamais. Parmi ceux qui partent dans le mois, plus de la moitié partent en une semaine.</p>
+      </details>
+      <details class="question">
+        <summary>Le prix peut-il baisser ?</summary>
+        <p>Oui, mais jamais sous ton prix minimum. À partir de trois semaines, si personne ne s'intéresse à l'annonce, le prix baisse de 5 %, puis encore tous les dix jours. Ton prix minimum, c'est ce que tu veux toucher au moins, commission déduite. Tu peux le changer quand tu veux.</p>
+      </details>
+      <details class="question">
+        <summary>Et si mon objet ne se vend pas ?</summary>
+        <p>Tu ne dois rien. Quand le prix arrive à ton minimum, on te demande quoi faire : le garder en vente, baisser ou l'arrêter. Tu peux aussi retirer un objet à tout moment, gratuitement, tant qu'aucune offre n'est acceptée.</p>
+      </details>
+      <details class="question">
+        <summary>Qu'est-ce que je dois faire, moi ?</summary>
+        <p>Prendre les photos, répondre à une question de temps en temps (une mesure, un poids, une étiquette), puis emballer et déposer le colis avant la date indiquée. On te la rappelle.</p>
+      </details>
+      <details class="question">
+        <summary>Qu'est-ce que je peux vendre ?</summary>
+        <p>Ce qui tient dans un colis : vêtements, jouets, puériculture, livres, appareils, décoration. Pas d'armes, de médicaments, de tabac ni de contrefaçons.</p>
+      </details>
+      <details class="question">
+        <summary>Est-ce que mon nom ou mon adresse apparaît ?</summary>
+        <p>Non. L'annonce est publiée depuis un compte de Débarras. On y lit ta ville, jamais ton nom, ton téléphone ni ton adresse.</p>
+      </details>
+      <details class="question">
+        <summary>Je peux vendre en main propre ?</summary>
+        <p>Oui, si tu l'actives dans ton compte. Maël transmet les messages jusqu'au rendez-vous, l'acheteur te paie le plus souvent en espèces, et on ne prend aucune commission.</p>
+      </details>
+      <details class="question">
+        <summary>Il faut installer une application ?</summary>
+        <p>Non. Débarras s'ouvre dans le navigateur de ton téléphone. Tu peux l'ajouter à ton écran d'accueil si tu veux.</p>
+      </details>
     </div>
   </section>
 </div>
@@ -886,16 +664,13 @@
 <footer class="fin">
   <div class="enveloppe">
     <div class="fin-contenu">
-      <h2 class="titrage">Ton accès en trente secondes.</h2>
-      <p>
-        Une adresse mail suffit : on t'envoie ton code par courriel, et tu déposes ta
-        première photo dans la foulée. Envie de savoir qui s'occupe de tes objets ? <a id="lien-equipe-2" href="equipe.html">Voici l'équipe</a>.
-      </p>
-      <a class="bouton bouton--large" href="#acces">Commencer avec une photo</a>
+      <h2 class="titrage">Commence par un seul objet.</h2>
+      <p>Une photo, un prix, une adresse mail.</p>
+      <a class="bouton bouton--large" href="#estimation">Commencer avec une photo</a>
     </div>
     <div class="pied">
       <span class="mono">débarras.app</span>
-      <span><a id="lien-equipe-3" href="equipe.html">L'équipe</a> · Aide à vendre sur leboncoin, Vinted et eBay.</span>
+      <span><a id="lien-equipe-2" href="equipe.html">L'équipe</a> · <a href="mailto:contact@debarras.app">contact@debarras.app</a></span>
       <span class="legal"><a href="https://app.debarras.app/mentions-legales">Mentions légales</a> · <a href="https://app.debarras.app/cgu">CGU</a> · <a href="https://app.debarras.app/confidentialite">Politique de confidentialité</a></span>
     </div>
   </div>
@@ -912,12 +687,8 @@
       <a class="retour" href="#">← Revenir à la page</a>
 
       <div class="intro">
-        <span class="etiquette">Inscription</span>
-        <h2 class="titrage">Ton accès en trente secondes.</h2>
-        <p>
-          Une adresse mail suffit. On t'envoie ton code par courriel, et tu déposes ta
-          première photo dans la foulée.
-        </p>
+        <h2 class="titrage" id="acces-titre">Ton adresse mail, et c'est parti.</h2>
+        <p id="acces-intro">On t'envoie un lien pour ouvrir ton espace. Pas de mot de passe, rien à payer.</p>
       </div>
 
       <noscript>
@@ -933,15 +704,15 @@
 
       <form id="form-acces" novalidate>
         <div class="champs">
-          <div class="champ" data-champ="prenom">
-            <label for="f-prenom">Prénom <span class="aide">(facultatif)</span></label>
-            <input id="f-prenom" name="prenom" type="text" autocomplete="given-name">
-          </div>
-
           <div class="champ" data-champ="email">
             <label for="f-email">Adresse mail</label>
             <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required>
-            <span class="aide">C'est là qu'on te répond.</span>
+            <span class="aide">On ne la revend à personne.</span>
+          </div>
+
+          <div class="champ" data-champ="prenom">
+            <label for="f-prenom">Prénom <span class="aide">(facultatif)</span></label>
+            <input id="f-prenom" name="prenom" type="text" autocomplete="given-name">
           </div>
 
           <!-- Formulaire court (Laurent, 30/11/2026 : « pas besoin de demander combien d'objets
@@ -949,9 +720,10 @@
                chez toi » et « Combien d'objets » sont retirés ; le serveur les accepte
                absents (lib/demande-acces.mjs). Provenance reste : une pastille facultative,
                seule mesure du bouche-à-oreille (tickets 10680, 11859). -->
-          <div class="champ" data-champ="provenance">
+          <div class="champ" id="champ-provenance" data-champ="provenance">
             <span class="libelle-groupe" id="l-provenance">Où as-tu entendu parler de nous <span class="aide">(facultatif)</span></span>
             <div class="pastilles" role="group" aria-labelledby="l-provenance" data-cible="provenance">
+              <button type="button" class="pastille" aria-pressed="false" data-valeur="Une publicité">Une publicité</button>
               <button type="button" class="pastille" aria-pressed="false" data-valeur="Un ami">Un ami</button>
               <button type="button" class="pastille" aria-pressed="false" data-valeur="LinkedIn">LinkedIn</button>
               <button type="button" class="pastille" aria-pressed="false" data-valeur="Un groupe Facebook">Un groupe Facebook</button>
@@ -1003,11 +775,8 @@
         </div>
 
         <div class="form-actions">
-          <button type="submit" class="bouton bouton--large" id="btn-envoyer">Recevoir mon code</button>
-          <span class="form-note">
-            Ton code arrive dans quelques minutes à cette adresse (demain matin à partir de
-            8 h si tu écris la nuit). Regarde aussi les indésirables.
-          </span>
+          <button type="submit" class="bouton bouton--large" id="btn-envoyer">Recevoir mon lien</button>
+          <span class="form-note" id="delai-formulaire">Le courriel arrive en général dans les 5 minutes.</span>
         </div>
       </form>
 
@@ -1016,17 +785,13 @@
       <div class="merci" id="merci">
         <!-- Ticket 15070 (07/11/2026) : le délai mesuré (4,3 min en médiane, audit
              15015) et la nuit tant que la règle 9 s'applique au courriel d'accès. -->
-        <h2>C'est parti.</h2>
-        <p>
-          Ton code arrive dans quelques minutes à l'adresse que tu viens de donner
-          (demain matin à partir de 8 h si tu écris la nuit). Regarde aussi les
-          indésirables. Pendant ce temps, choisis ton premier objet et prends-le en
-          photo à la lumière du jour, seul sur une surface unie.
-        </p>
-        <p><a class="bouton bouton--large" href="https://app.debarras.app">J'ai reçu mon courriel : ouvrir Débarras</a></p>
-        <p>
-          Si rien n'arrive, écris à <span class="adresse">contact@debarras.app</span>.
-        </p>
+        <h2>Regarde ta boîte mail.</h2>
+        <p><span id="delai-merci">Le courriel arrive en général dans les 5 minutes.</span> Il s'appelle
+          « Ton accès à Débarras ». Touche « Ouvrir mon espace Débarras »<span id="merci-photo" hidden> : ta
+          photo t'y attend</span>.</p>
+        <p>Rien au bout d'un quart d'heure ? Regarde dans les indésirables, puis écris à
+          <span class="adresse">contact@debarras.app</span>.</p>
+        <p><a href="https://app.debarras.app">J'ai mon code, je vais dans l'application</a></p>
       </div>
 
       <!-- Demande retenue pour contrôle (ticket rang 44.21, 12/10/2026) : ni délai,
@@ -1277,11 +1042,11 @@
 
   // ── Estimation sans compte (ticket 20376). La route existe côté application
   //    (POST /api/estimation) ; la page n'envoie qu'une photo et affiche le prix
-  //    et sa ligne. « Déposer cet objet » mène à l'inscription avec le jeton `id`
-  //    dans l'adresse (?id=...#acces) ; la reprise de la photo est côté application.
+  //    et sa ligne. « Le mettre en vente » ouvre le formulaire sans changer l'adresse
+  //    (?c= et ?d= restent) ; le jeton est en mémoire, la photo est reprise par l'application.
   var API_ESTIMATION = 'https://app.debarras.app/api/estimation';
   // Ticket 21453 : le jeton de la photo (32 hexadécimaux) suit jusqu'à la demande
-  //    d'accès, qu'on arrive par le clic « Déposer cet objet » (même page) ou
+  //    d'accès, qu'on arrive par le clic « Le mettre en vente » (même page) ou
   //    directement par /?id=<jeton>#acces. Invalide ou absent : le champ est omis.
   var ESTIMATION_ID = '';
   function jetonEstimation(v) { return /^[0-9a-f]{32}$/.test(v || '') ? v : ''; }
@@ -1289,96 +1054,96 @@
     var mj = window.location.search.match(/[?&]id=([^&#]*)/);
     if (mj) ESTIMATION_ID = jetonEstimation(decodeURIComponent(mj[1]));
   } catch (e) { ESTIMATION_ID = ''; }
+  // La photo part dès qu'elle est choisie, réduite dans le navigateur : le serveur refuse au-delà de 3 Mo,
+  // ce qu'une photo de téléphone dépasse souvent.
   (function () {
     var f = document.getElementById('form-estimation');
-    if (!f || !window.fetch || !window.FileReader) return;
+    if (!f || !window.fetch) return;
     var champ = document.getElementById('f-estimation-photo');
-    var btn = document.getElementById('btn-estimation');
+    var zone = document.getElementById('depot');
+    var apercu = document.getElementById('depot-apercu');
+    var titre = document.getElementById('depot-titre');
     var etat = document.getElementById('estimation-etat');
     var res = document.getElementById('estimation-resultat');
+    if (!champ || !zone || !apercu || !titre || !etat || !res) return;
+    var COTE_MAX = 1600;
+    var enCours = false;
     function dire(t, erreur) { etat.textContent = t; etat.className = 'estimation-etat' + (erreur ? ' estimation-etat--erreur' : ''); }
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      res.hidden = true;
+    function euros(n) { return (Math.round(n * 100) / 100).toFixed(2).replace('.', ',').replace(',00', '') + ' €'; }
+    function rater(t) { enCours = false; titre.textContent = 'Essayer une autre photo'; dire(t, true); }
+
+    function reduire(fichier, suite) {
+      var url = URL.createObjectURL(fichier);
+      var img = new Image();
+      img.onload = function () {
+        var data = '';
+        try {
+          var k = Math.min(1, COTE_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.naturalWidth * k));
+          c.height = Math.max(1, Math.round(img.naturalHeight * k));
+          var x = c.getContext('2d');
+          x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+          x.drawImage(img, 0, 0, c.width, c.height);
+          data = c.toDataURL('image/jpeg', 0.85);
+        } catch (e) { data = ''; }
+        URL.revokeObjectURL(url);
+        suite(data);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); suite(''); };
+      img.src = url;
+    }
+
+    function estimer() {
       var fichier = champ.files && champ.files[0];
-      if (!fichier) { dire('Choisis d’abord une photo.', true); return; }
-      if (fichier.size > 3 * 1024 * 1024) { dire('Photo trop lourde (3 Mo au plus).', true); return; }
-      btn.disabled = true; dire('Estimation en cours…');
+      if (!fichier || enCours) return;
+      enCours = true;
+      res.hidden = true; zone.classList.remove('depot--prise');
+      dire('On regarde ta photo…');
+      etape('photo');
       suivi('ViewContent');
-      var lecteur = new FileReader();
-      lecteur.onerror = function () { btn.disabled = false; dire('Photo illisible.', true); etape('photo-refusee'); };
-      lecteur.onload = function () {
+      reduire(fichier, function (data) {
+        try { champ.value = ''; } catch (e) {}   // sinon rechoisir la même photo ne relance rien
+        if (!/^data:image\/jpeg/.test(data)) { rater('Cette photo ne s’ouvre pas ici. Essaie avec une autre.'); etape('photo-refusee'); return; }
+        apercu.src = data; apercu.hidden = false;
         var ctl = window.AbortController ? new AbortController() : null;
         var minut = setTimeout(function () { if (ctl) ctl.abort(); }, 130000);
         fetch(API_ESTIMATION, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ photo: lecteur.result }),
+          body: JSON.stringify({ photo: data }),
           signal: ctl ? ctl.signal : undefined
         }).then(function (r) {
           return r.json().then(function (j) { return { ok: r.ok, statut: r.status, j: j }; }, function () { return { ok: false, statut: r.status, j: {} }; });
         }).then(function (o) {
-          clearTimeout(minut); btn.disabled = false;
+          clearTimeout(minut);
           if (!o.ok || !o.j || typeof o.j.prix !== 'number' || !o.j.id) {
-            dire((o.j && (o.j.erreur || o.j.error || o.j.message)) || 'L’estimation n’a pas pu se faire. Réessaie dans un instant.', true);
+            rater((o.j && (o.j.erreur || o.j.error || o.j.message)) || 'On n’a pas pu donner de prix. Réessaie dans un instant.');
             // 400, 413, 422 : c'est la photo que le serveur refuse. Un quota (429) ou une panne n'en est pas un refus.
             if ([400, 413, 422].indexOf(o.statut) !== -1) etape('photo-refusee');
             return;
           }
+          enCours = false;
           dire('');
+          titre.textContent = 'Essayer un autre objet'; zone.classList.add('depot--prise');
           document.getElementById('estimation-prix').textContent = 'Autour de ' + o.j.prix + ' €';
+          document.getElementById('estimation-net').textContent = 'Vendu à ce prix sur Vinted ou leboncoin, tu touches ' + euros(o.j.prix * 0.95) + '.';
           document.getElementById('estimation-ligne').textContent = o.j.ligne || '';
-          // Ticket 23901 : pas de ?id= dans l'adresse (la page se rechargeait et perdait ?c= et ?d=) ; le jeton reste en mémoire.
-          document.getElementById('estimation-deposer').setAttribute('href', '#acces');
           ESTIMATION_ID = jetonEstimation(String(o.j.id));
+          document.getElementById('estimation-deposer').setAttribute('href', '#acces');
           res.hidden = false;
+          res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           etape('prix');
           suivi('Estimation');
         }).catch(function () {
-          clearTimeout(minut); btn.disabled = false;
-          dire('L’estimation n’a pas pu se faire. Réessaie dans un instant.', true);
+          clearTimeout(minut);
+          rater('On n’a pas pu donner de prix. Réessaie dans un instant.');
         });
-      };
-      lecteur.readAsDataURL(fichier);
-    });
-  })();
+      });
+    }
 
-  // ── Zone de dépôt de la photo (ticket 21934) : aperçu, glisser-déposer, même
-  //    contrôle de format et de taille que l'envoi. Rien ici n'envoie quoi que ce soit.
-  (function () {
-    var champ = document.getElementById('f-estimation-photo');
-    var zone = document.getElementById('depot');
-    var apercu = document.getElementById('depot-apercu');
-    var titre = document.getElementById('depot-titre');
-    var nom = document.getElementById('depot-nom');
-    var etat = document.getElementById('estimation-etat');
-    if (!champ || !zone || !apercu || !titre || !nom || !etat || !window.URL || !URL.createObjectURL) return;
-    var url = '';
-    function refuser(t) {
-      etape('photo-refusee');
-      etat.textContent = t; etat.className = 'estimation-etat estimation-etat--erreur';
-      try { champ.value = ''; } catch (e) {}
-      vider();
-    }
-    function vider() {
-      if (url) { URL.revokeObjectURL(url); url = ''; }
-      apercu.hidden = true; apercu.removeAttribute('src');
-      zone.classList.remove('depot--prise'); titre.textContent = 'Prends ou choisis une photo'; nom.textContent = '';
-    }
-    function montrer() {
-      var f = champ.files && champ.files[0];
-      if (!f) { vider(); return; }
-      etape('photo');
-      if (!/^image\/(jpeg|png|webp)$/.test(f.type || '')) { refuser('Format non accepté : JPEG, PNG ou WebP.'); return; }
-      if (f.size > 3 * 1024 * 1024) { refuser('Photo trop lourde (3 Mo au plus).'); return; }
-      vider();
-      etat.textContent = ''; etat.className = 'estimation-etat';
-      url = URL.createObjectURL(f);
-      apercu.src = url; apercu.hidden = false;
-      zone.classList.add('depot--prise');
-      titre.textContent = 'Changer de photo'; nom.textContent = f.name || '';
-    }
-    champ.addEventListener('change', montrer);
+    champ.addEventListener('change', estimer);
+    f.addEventListener('submit', function (e) { e.preventDefault(); estimer(); });
     ['dragenter', 'dragover'].forEach(function (t) {
       zone.addEventListener(t, function (e) { e.preventDefault(); zone.classList.add('depot--survol'); });
     });
@@ -1390,7 +1155,7 @@
       var fs = e.dataTransfer && e.dataTransfer.files;
       if (!fs || !fs.length) return;
       try { champ.files = fs; } catch (er) { return; }
-      montrer();
+      estimer();
     });
   })();
 
@@ -1426,7 +1191,24 @@
     var acces = window.location.hash === '#acces';
     document.body.classList.toggle('acces', acces);
     if (acces) window.scrollTo(0, 0);
-    if (acces) signalerFormulaire();
+    if (acces) { direLeDelai(); signalerFormulaire(); }
+  }
+
+  // Le courriel d'accès ne part pas de 22 h à 8 h (règle 9) : la page le dit selon l'heure de Paris,
+  // avec dix minutes d'avance, le temps que le compte soit créé.
+  function direLeDelai() {
+    var nuit = false;
+    try {
+      var p = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':');
+      var m = Number(p[0]) * 60 + Number(p[1]);
+      nuit = m >= 21 * 60 + 50 || m < 8 * 60;
+    } catch (e) {}
+    ['delai-formulaire', 'delai-merci'].forEach(function (id) {
+      var z = document.getElementById(id);
+      if (z) z.textContent = nuit ? 'Le courriel part à 8 h du matin.' : 'Le courriel arrive en général dans les 5 minutes.';
+    });
+    var ph = document.getElementById('merci-photo');
+    if (ph) ph.hidden = !ESTIMATION_ID;
   }
 
   // L'OUVERTURE DU FORMULAIRE (ticket 12418), meme compteur que le ping de
@@ -1505,18 +1287,18 @@
     } catch (e) { return ''; }
   }
   var CODE = codeDepuisUrl();
-
-  // Ticket 23965 : le canal et le code suivent vers la page équipe, qui les rend
-  // au retour ; sinon un visiteur venu d'une publicité y perd son code. Seuls c et d,
-  // encodés ; sans eux le lien reste tel quel.
+  // Le canal et le code suivent vers la page équipe, qui les rend au retour ; sinon la publicité perd ses inscrits.
   (function () {
     var q = [];
     if (CANAL) q.push('c=' + encodeURIComponent(CANAL));
     if (CODE) q.push('d=' + encodeURIComponent(CODE));
-    ['lien-equipe-1', 'lien-equipe-2', 'lien-equipe-3'].forEach(function (id) {
+    ['lien-equipe-1', 'lien-equipe-2'].forEach(function (id) {
       var l = document.getElementById(id);
       if (l && q.length) l.setAttribute('href', 'equipe.html?' + q.join('&'));
     });
+    // Venu par un lien marqué, on sait déjà d'où il vient : une question de moins.
+    var bloc = document.getElementById('champ-provenance');
+    if (CODE && bloc) bloc.hidden = true;
   })();
 
   // LA SOURCE D'UNE VISITE SANS CODE (ticket 14263, 12/11/2026, decision de
@@ -1553,12 +1335,8 @@
     var code = codeDepuisUrl();
     return code ? { code: code } : { code: 'sans-code', source: sourceDuReferent() };
   }
-  // ENTRE LA VISITE ET LE FORMULAIRE (ticket 23902) : encore là à 10 s (lecture),
-  // photo choisie (photo), photo refusée (photo-refusee), prix affiché (prix).
-  // Même compteur, mêmes garanties : une fois chacune par chargement, aucun
-  // cookie, aucun identifiant, échec silencieux. Reste à false tant que le
-  // serveur en service ne connaît pas ces étapes : il compterait chacune comme
-  // une visite de plus.
+  // Étapes entre la page et le formulaire. ÉTEINT tant que le serveur ne les connaît pas : il compterait
+  // chacune comme une visite de plus (lib/visite-landing.mjs). Une fois chacune par chargement.
   var ETAPES_CONNUES_DU_SERVEUR = false;
   var ETAPES_DITES = {};
   function etape(nom) {
@@ -1655,7 +1433,7 @@
 
     // Même expression que EMAIL_RE de lib/demande-acces.mjs côté application.
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      marquer('email', true, 'Vérifie l\'adresse : c\'est là qu\'on te répond.');
+      marquer('email', true, 'Vérifie l\'adresse : c\'est là que part ton lien.');
       ok = false;
     } else marquer('email', false);
 

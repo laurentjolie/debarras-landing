@@ -12,8 +12,6 @@ import { fileURLToPath } from 'node:url';
 const DEPOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const HTML = fs.readFileSync(path.join(DEPOT, 'index.html'), 'utf8');
 const entre = (a, b) => { const i = HTML.indexOf(a); assert.ok(i >= 0, a); return HTML.slice(i, HTML.indexOf(b, i)); };
-const DELAI = "Ton code arrive dans quelques minutes à cette adresse (demain matin à partir de 8 h si tu écris la nuit). Regarde aussi les indésirables.";
-
 test('15070.1 plus aucun « sous 24 h », ni « Demander un accès »', () => {
   // Le délai de l'accès, pas celui de l'effacement de la photo (ticket 24038).
   assert.doesNotMatch(HTML.replace('puis effacée dans les 24 heures', ''), /24\s?h/);
@@ -21,38 +19,42 @@ test('15070.1 plus aucun « sous 24 h », ni « Demander un accès »', () => {
   assert.doesNotMatch(HTML, /Envoyer ma demande/);
 });
 
-test('15070.2 sous le bouton du formulaire, le délai vrai et les indésirables', () => {
-  const note = entre('<span class="form-note">', '</span>');
-  assert.equal(note.replace('<span class="form-note">', '').replace(/\s+/g, ' ').trim(), DELAI);
-  assert.match(entre('<div class="form-actions">', '</div>'), />Recevoir mon code</);
+test('15070.2 sous le bouton du formulaire, un délai ; le bouton annonce un lien', () => {
+  assert.match(entre('<div class="form-actions">', '</div>'), />Recevoir mon lien</);
+  assert.match(entre('<div class="form-actions">', '</div>'), /id="delai-formulaire">[^<]*5 minutes/);
 });
 
-test('15070.3 l\'écran de fin dit le délai et porte « J\'ai reçu mon courriel : ouvrir Débarras »', () => {
+test('15070.3 l\'écran de fin dit le délai, le nom du courriel, les indésirables et mène à l\'application', () => {
   const merci = entre('<div class="merci" id="merci">', '<!-- Demande retenue');
-  assert.match(merci, /quelques minutes/);
-  assert.match(merci, /demain matin à partir de 8 h si tu écris la nuit/);
+  assert.match(merci, /id="delai-merci">[^<]*5 minutes/);
+  assert.match(merci, /« Ton accès à Débarras »/);
   assert.match(merci, /indésirables/);
-  assert.match(merci, /<a class="bouton bouton--large" href="https:\/\/app\.debarras\.app">J'ai reçu mon courriel : ouvrir Débarras<\/a>/);
-  // L'écran « On vérifie ta demande. » (demande retenue) reste tel quel : ni délai ni code.
-  assert.match(entre('<div class="merci" id="controle">', '</div>'), /On vérifie ta demande\./);
+  assert.match(merci, /<a href="https:\/\/app\.debarras\.app">J'ai mon code, je vais dans l'application<\/a>/);
+  // L'écran « On vérifie ta demande. » (demande retenue) : ni délai ni code.
+  const controle = entre('<div class="merci" id="controle">', '</div>');
+  assert.match(controle, /On vérifie ta demande\./);
+  assert.doesNotMatch(controle, /minutes|code/);
 });
 
-test('15070.4 on commence : trois boutons « Commencer avec une photo », dont un au milieu, et « Commencer » dans la barre', () => {
-  assert.match(entre('<nav class="barre">', '</nav>'), /<a class="bouton" href="#acces">Commencer<\/a>/);
-  assert.equal(HTML.split('href="#acces">Commencer avec une photo</a>').length - 1, 3);
-  const milieu = entre('Le parcours d\'un objet', 'Ce qui est passé par là');
-  assert.match(milieu, /href="#acces">Commencer avec une photo<\/a>/);
-  assert.match(HTML, /Ton code arrive par courriel\./);
-  assert.match(entre('<div class="intro">', '</div>'), /<span class="etiquette">Inscription<\/span>/);
+test('15070.4 on commence par la photo, en haut et en bas ; le formulaire reste ouvert sans photo', () => {
+  assert.match(entre('<label class="depot"', '</label>'), /Commencer avec une photo/);
+  assert.match(entre('<footer class="fin">', '</footer>'), /href="#estimation">Commencer avec une photo<\/a>/);
+  assert.match(HTML, /id="estimation"/);
+  assert.match(entre('<header class="ouverture', '</header>'), /<a href="#acces">Commencer sans photo<\/a>/);
   assert.match(HTML, /@media \(max-width: 640px\) \{[^}]*\.barre \{[^}]*position: sticky; top: 0;/);
 });
 
-test('15070.5 le premier écran dit ce que c\'est, sans promesse d\'argent ; la preuve sans « après leur validation », relevé compris', () => {
-  const haut = entre('<header class="ouverture ouverture--preuve">', '</header>');
-  assert.match(haut, /<span class="etiquette">Une application faite par deux parents · en bêta<\/span>/);
-  assert.match(haut, /Débarras est une application\./);
-  assert.doesNotMatch(haut, /tu touches l'argent/);
-  assert.doesNotMatch(HTML, /après leur validation/);
+test('15070.5 le premier écran dit ce que c\'est et ce que ça coûte ; la bêta est dite plus bas', () => {
+  const haut = entre('<header class="ouverture', '</header>');
+  assert.match(haut, /leboncoin, Vinted et eBay/);
+  assert.match(haut, /0 € si rien ne se vend\./);
+  assert.match(haut, /5 % de commission/);
+  assert.match(HTML, /Débarras est en bêta\./);
+  assert.doesNotMatch(HTML, /après leur validation|trente secondes|Tu gagnes plus|20 à 60 %/);
+});
+
+test('15070.8 la page dit que tout ne se vend pas (décision nouvelle-page-accueil-20261225)', () => {
+  assert.match(HTML, /Moins d'un objet sur cinq se vend dans son premier mois/);
 });
 
 // Le libellé du bouton de fin (un peu plus de 39 caractères) dépasse un écran de
@@ -68,8 +70,8 @@ test('15070.6 sur l\'écran de fin, le bouton peut passer à la ligne (pas de d�
 // Reste ici la regle de fond : pas d'objet « En vente », pas de prix « annonce ».
 test('15070.7 l\'etal : que des objets vendus, au prix obtenu, jamais « En vente » ni « Annoncee »', () => {
   const etal = entre('<!-- CARROUSEL-DEBUT', '<!-- CARROUSEL-FIN -->');
-  assert.ok(etal.split('<article class="vente"').length - 1 >= 20);
+  assert.ok(etal.split('<article class="vente"').length - 1 >= 5);
   assert.doesNotMatch(etal, /En vente|Annoncée/);
-  assert.equal(etal.split('<p class="prix mono">Vendu <b>').length - 1, etal.split('<article class="vente"').length - 1);
-  assert.match(entre('<p class="etal-note">', '</p>').replace(/\s+/g, ' '), /Les prix sont ceux réellement obtenus, pas des exemples\./);
+  assert.equal(etal.split('<p class="prix">Vendu <b>').length - 1, etal.split('<article class="vente"').length - 1);
+  assert.match(entre('<p class="etal-note">', '</p>'), /vraies ventes, dont trois objets à nous\./);
 });

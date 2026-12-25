@@ -88,7 +88,7 @@ test('13157 : aucune image de reversement ne reste dans les fichiers publiés', 
 
 test('23903 : la question sur l\'argent ouvre la FAQ et répond par le reversement', () => {
   const html = fs.readFileSync(path.join(DEPOT, 'index.html'), 'utf8');
-  const qs = [...html.matchAll(/<div class="question">\s*<h3>([^<]+)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)];
+  const qs = [...html.matchAll(/<details class="question">\s*<summary>([^<]+)<\/summary>\s*<p>([\s\S]*?)<\/p>/g)];
   assert.equal(qs[0][1], "Comment je reçois l'argent ?");
   assert.match(qs[0][2], /reverse/);
   assert.match(html, /"FAQPage", "mainEntity": \[\{"@type": "Question", "name": "Comment je reçois l'argent \?"/);

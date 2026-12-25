@@ -18,7 +18,7 @@ const HTML = lire('index.html');
 const LLMS = lire('llms.txt');
 const EQUIPE = lire('equipe.html');
 const JSONLD = HTML.match(/"@type":"Offer","description":"([^"]*)"/)[1];
-const TARIF = texte(HTML.match(/<div class="prix-bloc">([\s\S]*?)<\/div>\s*<\/section>/)[1]);
+const TARIF = texte(HTML.match(/<summary>Combien coûte le service \?<\/summary>([\s\S]*?)<\/details>/)[1]);
 const BENOIT = texte(EQUIPE.match(/<h3>Benoît[\s\S]*?<\/div>\s*<\/li>/)[0]);
 
 const ASSIETTE = /5 % de ce que la plateforme (nous )?verse après ses éventuels frais vendeur/;

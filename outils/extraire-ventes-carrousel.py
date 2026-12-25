@@ -13,9 +13,12 @@ from PIL import Image
 
 APP = os.path.expanduser('~/Agentic/debarras/data')
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# objet_id retenus (le cliche principal non ecarte de chacun)
-SELECTION = [120, 197, 227, 304, 3, 310, 270, 367, 208, 319, 320, 251, 136,
-             8, 249, 126, 129, 307, 282, 283, 296, 230, 45]
+# objet_id retenus (le cliche principal non ecarte de chacun) : des ventes ordinaires, deja versees
+SELECTION = [310, 136, 129, 270, 126, 304, 197]
+# Titres courts : celui de l'annonce ne tient pas sur une carte de telephone.
+TITRES = {310: 'Siège vélo enfant Urban Iki', 136: 'Tente de jeu Moulin Roty', 129: 'Jeu HABA, complet',
+          270: 'Pull Asphalte en laine mérinos', 126: 'Boîte à déjeuner Monbento',
+          304: 'Montre Casio Edifice', 197: 'Caméscope Panasonic'}
 # Ticket 24036 : ventes finalisees dont le prix a ete rendu a l'acheteur. Le tri « finalisee » ne
 # les ecarte pas (la base garde l'etat). Le registre des retours est du texte (~/Co-work/retours/REGISTRE.md) :
 # la liste se tient ici, a la main, avec la preuve. Une vente a commission rendue est aussi ecartee.
@@ -52,13 +55,13 @@ def remboursements_du_registre():
     return ventes, objets
 
 def prix_seulement():
-    # Ticket 23900 : ne relit que les prix de la base, ne touche ni photos ni selection.
+    # Ne relit que le prix et la part versee, ne touche ni photos ni selection.
     f = ICI + '/ventes-carrousel.json'
     d = json.load(open(f, encoding='utf-8'))
     db = sqlite3.connect('file:' + APP + '/debarras2.sqlite?mode=ro', uri=True)
     for v in d['ventes']:
-        r = db.execute("select montant_cts from ventes where id=? and etat='finalisée'", (v['vente_id'],)).fetchone()
-        if r: v['prix_vendu_eur'] = r[0] / 100
+        r = db.execute("select montant_cts, net_cts from ventes where id=? and etat='finalisée'", (v['vente_id'],)).fetchone()
+        if r: v['prix_vendu_eur'], v['touche_eur'] = r[0] / 100, r[1] / 100
     with open(f, 'w', encoding='utf-8') as fh:
         json.dump(d, fh, ensure_ascii=False, indent=1)
         fh.write('\n')
@@ -69,7 +72,7 @@ def main():
     os.makedirs(ICI + '/ventes', exist_ok=True)
     sortie = []
     for oid in SELECTION:
-        v = db.execute("select v.id, v.canal, v.montant_cts, o.titre from ventes v join objets o on o.id=v.objet_id "
+        v = db.execute("select v.id, v.canal, v.montant_cts, o.titre, v.net_cts from ventes v join objets o on o.id=v.objet_id "
                        "where o.id=? and v.etat='finalisée' and v.canal<>'direct'", (oid,)).fetchone()
         if not v: sys.exit('objet %d : pas de vente finalisee sur une plateforme' % oid)
         if oid in REMBOURSEES or db.execute("select 1 from commissions_rendues where vente_id=?", (v[0],)).fetchone():
@@ -83,7 +86,8 @@ def main():
         x, y = (im.width - L) // 2, (im.height - H) // 2
         im.crop((x, y, x + L, y + H)).save('%s/ventes/%d.webp' % (ICI, oid), 'WEBP', quality=72, method=6)
         sortie.append({'vente_id': v[0], 'objet_id': oid, 'plateforme': PLATEFORMES[v[1]],
-                       'prix_vendu_eur': v[2] / 100, 'titre': v[3], 'photo': 'ventes/%d.webp' % oid})
+                       'prix_vendu_eur': v[2] / 100, 'touche_eur': v[4] / 100,
+                       'titre': TITRES.get(oid, v[3]), 'photo': 'ventes/%d.webp' % oid})
     with open(ICI + '/ventes-carrousel.json', 'w', encoding='utf-8') as fh:
         json.dump({'source': 'debarras2.sqlite, tables ventes/objets/photos, ventes finalisees', 'ventes': sortie},
                   fh, ensure_ascii=False, indent=1)

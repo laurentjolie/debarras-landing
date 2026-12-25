@@ -2,188 +2,67 @@
  "source": "debarras2.sqlite, tables ventes/objets/photos, ventes finalisees",
  "ventes": [
   {
-   "vente_id": 120000,
-   "objet_id": 120,
-   "plateforme": "leboncoin",
-   "prix_vendu_eur": 360.0,
-   "titre": "Dracaufeu Charizard 4/102 Set de Base Wizards FR PCA 2 | Base Set Unlimited",
-   "photo": "ventes/120.webp"
-  },
-  {
-   "vente_id": 164058,
-   "objet_id": 197,
-   "plateforme": "Vinted",
-   "prix_vendu_eur": 70.0,
-   "titre": "Caméscope Panasonic HX-WA10 Full HD avec carte microSD 64 Go",
-   "photo": "ventes/197.webp"
-  },
-  {
-   "vente_id": 164030,
-   "objet_id": 227,
-   "plateforme": "leboncoin",
-   "prix_vendu_eur": 55.0,
-   "titre": "Adaptateur Apple Thunderbolt 2 vers FireWire 800, blanc",
-   "photo": "ventes/227.webp"
-  },
-  {
-   "vente_id": 164055,
-   "objet_id": 304,
-   "plateforme": "leboncoin",
-   "prix_vendu_eur": 45.0,
-   "titre": "Montre Casio Edifice Wave Ceptor radio-pilotée, Tough Solar, bracelet acier",
-   "photo": "ventes/304.webp"
-  },
-  {
-   "vente_id": 3000,
-   "objet_id": 3,
-   "plateforme": "leboncoin",
-   "prix_vendu_eur": 40.0,
-   "titre": "Skateboard Bart Simpson \"Vehicle of Destruction\" – licence officielle The Simpsons – années 1990",
-   "photo": "ventes/3.webp"
-  },
-  {
    "vente_id": 164057,
    "objet_id": 310,
    "plateforme": "Vinted",
    "prix_vendu_eur": 35.0,
-   "titre": "Siège vélo avant enfant Urban Iki, 9 à 15 kg, neuf",
+   "touche_eur": 33.25,
+   "titre": "Siège vélo enfant Urban Iki",
    "photo": "ventes/310.webp"
-  },
-  {
-   "vente_id": 164044,
-   "objet_id": 270,
-   "plateforme": "Vinted",
-   "prix_vendu_eur": 25.0,
-   "titre": "Pull col rond Asphalte femme rouge taille S, 100 % laine mérinos",
-   "photo": "ventes/270.webp"
-  },
-  {
-   "vente_id": 164070,
-   "objet_id": 367,
-   "plateforme": "Vinted",
-   "prix_vendu_eur": 22.88,
-   "titre": "Bottines montantes Tamaris bleu marine fourrées, pointure 42",
-   "photo": "ventes/367.webp"
-  },
-  {
-   "vente_id": 164031,
-   "objet_id": 208,
-   "plateforme": "leboncoin",
-   "prix_vendu_eur": 14.4,
-   "titre": "Chemise Superdry Vintage Tailored Oxford homme taille L, bleu marine à micro-pois",
-   "photo": "ventes/208.webp"
-  },
-  {
-   "vente_id": 164056,
-   "objet_id": 319,
-   "plateforme": "leboncoin",
-   "prix_vendu_eur": 20.0,
-   "titre": "Poncho Caroll Cachemire rose pâle, taille unique",
-   "photo": "ventes/319.webp"
-  },
-  {
-   "vente_id": 164071,
-   "objet_id": 320,
-   "plateforme": "Vinted",
-   "prix_vendu_eur": 8.0,
-   "titre": "Gilet long femme en maille bleu marine, bords frangés et ceinture",
-   "photo": "ventes/320.webp"
-  },
-  {
-   "vente_id": 164062,
-   "objet_id": 251,
-   "plateforme": "leboncoin",
-   "prix_vendu_eur": 30.0,
-   "titre": "Lot de 48 bougies parfumées fleur de coton",
-   "photo": "ventes/251.webp"
   },
   {
    "vente_id": 164008,
    "objet_id": 136,
    "plateforme": "Vinted",
    "prix_vendu_eur": 20.0,
-   "titre": "Tente de jeu enfant Moulin Roty thème jungle avec sac de rangement",
+   "touche_eur": 19.0,
+   "titre": "Tente de jeu Moulin Roty",
    "photo": "ventes/136.webp"
-  },
-  {
-   "vente_id": 8000,
-   "objet_id": 8,
-   "plateforme": "Vinted",
-   "prix_vendu_eur": 12.0,
-   "titre": "Papillon naturel incrusté en résine transparente",
-   "photo": "ventes/8.webp"
-  },
-  {
-   "vente_id": 164039,
-   "objet_id": 249,
-   "plateforme": "Vinted",
-   "prix_vendu_eur": 10.0,
-   "titre": "Lot de 24 bougies cylindriques Starpak jaunes, 60 x 115 mm, dont 5 neuves",
-   "photo": "ventes/249.webp"
-  },
-  {
-   "vente_id": 164015,
-   "objet_id": 126,
-   "plateforme": "Vinted",
-   "prix_vendu_eur": 9.0,
-   "titre": "Boîte à déjeuner Monbento motif ginkgo bleue — avec sangle",
-   "photo": "ventes/126.webp"
   },
   {
    "vente_id": 164010,
    "objet_id": 129,
    "plateforme": "Vinted",
    "prix_vendu_eur": 5.0,
-   "titre": "Jeu HABA Puste Kuchen – Le Gâteau d'Anniversaire – complet",
+   "touche_eur": 4.75,
+   "titre": "Jeu HABA, complet",
    "photo": "ventes/129.webp"
   },
   {
-   "vente_id": 164052,
-   "objet_id": 307,
-   "plateforme": "eBay",
-   "prix_vendu_eur": 13.86,
-   "titre": "Lot de 3 serrures à encastrer avec 2 clés",
-   "photo": "ventes/307.webp"
+   "vente_id": 164044,
+   "objet_id": 270,
+   "plateforme": "Vinted",
+   "prix_vendu_eur": 25.0,
+   "touche_eur": 23.75,
+   "titre": "Pull Asphalte en laine mérinos",
+   "photo": "ventes/270.webp"
   },
   {
-   "vente_id": 164061,
-   "objet_id": 282,
-   "plateforme": "eBay",
-   "prix_vendu_eur": 7.53,
-   "titre": "Blu-ray Les Crimes du futur, David Cronenberg, édition Metropolitan",
-   "photo": "ventes/282.webp"
+   "vente_id": 164015,
+   "objet_id": 126,
+   "plateforme": "Vinted",
+   "prix_vendu_eur": 9.0,
+   "touche_eur": 8.55,
+   "titre": "Boîte à déjeuner Monbento",
+   "photo": "ventes/126.webp"
   },
   {
-   "vente_id": 164045,
-   "objet_id": 283,
+   "vente_id": 164055,
+   "objet_id": 304,
    "plateforme": "leboncoin",
-   "prix_vendu_eur": 4.0,
-   "titre": "Blu-ray Les Veuves (Widows), film de Steve McQueen",
-   "photo": "ventes/283.webp"
+   "prix_vendu_eur": 45.0,
+   "touche_eur": 42.75,
+   "titre": "Montre Casio Edifice",
+   "photo": "ventes/304.webp"
   },
   {
-   "vente_id": 164060,
-   "objet_id": 296,
+   "vente_id": 164058,
+   "objet_id": 197,
    "plateforme": "Vinted",
-   "prix_vendu_eur": 3.5,
-   "titre": "Blu-ray Le Juge avec Robert Downey Jr. et Robert Duvall",
-   "photo": "ventes/296.webp"
-  },
-  {
-   "vente_id": 164035,
-   "objet_id": 230,
-   "plateforme": "Vinted",
-   "prix_vendu_eur": 6.0,
-   "titre": "Adaptateur de voyage UK avec USB-A et USB-C, OL-508C, blanc",
-   "photo": "ventes/230.webp"
-  },
-  {
-   "vente_id": 164075,
-   "objet_id": 45,
-   "plateforme": "Vinted",
-   "prix_vendu_eur": 7.5,
-   "titre": "Animal sauteur gonflable chien bleu Ludi jouet enfant",
-   "photo": "ventes/45.webp"
+   "prix_vendu_eur": 70.0,
+   "touche_eur": 66.5,
+   "titre": "Caméscope Panasonic",
+   "photo": "ventes/197.webp"
   }
  ]
 }

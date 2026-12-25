@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { photoFactice, IDS_PHOTO } from './photo-factice.mjs';
 
 const DEPOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const HTML = fs.readFileSync(path.join(DEPOT, 'index.html'), 'utf8');
@@ -18,7 +19,7 @@ async function essai({ search = '', estimer = null } = {}) {
     setAttribute(k, v) { this.attrs[k] = v; }, querySelector() { return null; }, appendChild() {}, scrollIntoView() {},
     classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } } });
   const ids = ['repli', 'repli-texte', 'repli-motif', 'merci', 'controle', 'controle-titre', 'btn-envoyer', 'btn-copier', 'bloc-provenance-qui', 'form-acces',
-    'form-estimation', 'f-estimation-photo', 'btn-estimation', 'estimation-etat', 'estimation-resultat', 'estimation-prix', 'estimation-ligne', 'estimation-deposer'];
+    'form-estimation', 'f-estimation-photo', 'btn-estimation', 'estimation-etat', 'estimation-resultat', 'estimation-prix', 'estimation-ligne', 'estimation-deposer', ...IDS_PHOTO];
   const els = new Map(ids.map(i => [i, el(i)]));
   const form = els.get('form-acces');
   form.querySelector = () => ({ classList: { toggle() {} }, querySelector() { return null; }, appendChild() {} });
@@ -26,10 +27,10 @@ async function essai({ search = '', estimer = null } = {}) {
   for (const n of ['prenom', 'volume', 'quoi', 'provenance', 'provenance_qui', 'champ_b7']) form.elements[n] = { value: '' };
   els.get('f-estimation-photo').files = [{ size: 1000 }];
   const appels = [];
-  class FR { readAsDataURL() { this.result = 'data:image/png;base64,AAAA'; setImmediate(() => this.onload()); } }
-  const sandbox = { document: { body: el('body'), getElementById: (i) => els.get(i) || null, createElement: () => el('tmp') },
-    window: { location: { hash: '#acces', search }, addEventListener() {}, scrollTo() {}, AbortController, FileReader: FR, get fetch() { return sandbox.fetch; } },
-    navigator: {}, console, setTimeout, clearTimeout, AbortController, FileReader: FR,
+  const ph = photoFactice();
+  const sandbox = { document: { body: el('body'), getElementById: (i) => els.get(i) || null, createElement: (t) => t === 'canvas' ? ph.canvas() : el('tmp') },
+    window: { location: { hash: '#acces', search }, addEventListener() {}, scrollTo() {}, AbortController, get fetch() { return sandbox.fetch; } },
+    navigator: {}, console, setTimeout, clearTimeout, AbortController, Image: ph.Image, URL: ph.URL,
     fetch(url, opts) {
       if (/conditions-version/.test(url)) return Promise.resolve({ ok: true, json: async () => ({ version: '2' }) });
       if (/api\/estimation/.test(url)) return Promise.resolve({ ok: true, json: async () => ({ id: estimer, prix: 45, ligne: 'Lampe.' }) });
