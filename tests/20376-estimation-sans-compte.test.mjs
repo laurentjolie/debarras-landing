@@ -55,7 +55,7 @@ test('20376.2 une photo d\'essai rend le prix, sa ligne, et le bouton porte le j
   assert.equal(els.get('estimation-prix').textContent, 'Autour de 45 €');
   assert.equal(els.get('estimation-ligne').textContent, 'Lampe en bon état.');
   assert.equal(els.get('estimation-resultat').hidden, false);
-  assert.equal(els.get('estimation-deposer').attrs.href, '?id=abc123def456#acces');
+  assert.equal(els.get('estimation-deposer').attrs.href, '#acces'); // 23901 : l'adresse ne change plus, ?c= et ?d= restent
 });
 
 test('20376.3 un refus du serveur montre son message et ne montre ni prix ni bouton', async () => {

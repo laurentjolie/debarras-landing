@@ -1329,7 +1329,8 @@
           dire('');
           document.getElementById('estimation-prix').textContent = 'Autour de ' + o.j.prix + ' €';
           document.getElementById('estimation-ligne').textContent = o.j.ligne || '';
-          document.getElementById('estimation-deposer').setAttribute('href', '?id=' + encodeURIComponent(o.j.id) + '#acces');
+          // Ticket 23901 : pas de ?id= dans l'adresse (la page se rechargeait et perdait ?c= et ?d=) ; le jeton reste en mémoire.
+          document.getElementById('estimation-deposer').setAttribute('href', '#acces');
           ESTIMATION_ID = jetonEstimation(String(o.j.id));
           res.hidden = false;
           suivi('Estimation');
