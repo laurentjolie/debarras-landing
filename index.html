@@ -1192,22 +1192,10 @@
     var acces = window.location.hash === '#acces';
     document.body.classList.toggle('acces', acces);
     if (acces) window.scrollTo(0, 0);
-    if (acces) { direLeDelai(); signalerFormulaire(); }
+    if (acces) { direQueLaPhotoAttend(); signalerFormulaire(); }
   }
 
-  // Le courriel d'accès ne part pas de 22 h à 8 h (règle 9) : la page le dit selon l'heure de Paris,
-  // avec dix minutes d'avance, le temps que le compte soit créé.
-  function direLeDelai() {
-    var nuit = false;
-    try {
-      var p = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':');
-      var m = Number(p[0]) * 60 + Number(p[1]);
-      nuit = m >= 21 * 60 + 50 || m < 8 * 60;
-    } catch (e) {}
-    ['delai-formulaire', 'delai-merci'].forEach(function (id) {
-      var z = document.getElementById(id);
-      if (z) z.textContent = nuit ? 'Le courriel part à 8 h du matin.' : 'Le courriel arrive en général dans les 5 minutes.';
-    });
+  function direQueLaPhotoAttend() {
     var ph = document.getElementById('merci-photo');
     if (ph) ph.hidden = !ESTIMATION_ID;
   }

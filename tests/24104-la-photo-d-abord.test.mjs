@@ -1,5 +1,5 @@
 // La page réécrite : la photo part seule et réduite, le prix dit ce qu'on touche, le code de la publicité
-// survit à l'estimation et à la page équipe, le délai du courriel suit l'heure. Vrai script, faux DOM, aucun réseau.
+// survit à l'estimation et à la page équipe. Vrai script, faux DOM, aucun réseau.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -81,13 +81,14 @@ test('le code suit vers la page équipe, et la question « où as-tu entendu par
   assert.equal(sans.els.get('champ-provenance').hidden, false);
 });
 
-test('le délai annoncé suit l\'heure de Paris', async () => {
-  for (const [heure, attendu] of [['2027-01-04T13:00:00Z', /5 minutes/], ['2027-01-04T20:45:00Z', /5 minutes/], ['2027-01-04T20:55:00Z', /8 h du matin/], ['2027-01-04T23:30:00Z', /8 h du matin/], ['2027-01-05T06:59:00Z', /8 h du matin/], ['2027-01-05T07:01:00Z', /5 minutes/]]) {
-    const p = await ouvrir({ heure });
-    p.formulaire();
-    assert.match(p.els.get('delai-formulaire').textContent, attendu, heure);
-    assert.match(p.els.get('delai-merci').textContent, attendu, heure);
+test('de nuit comme de jour, le courriel d\'accès est annoncé dans les 5 minutes', async () => {
+  const p = await ouvrir({ heure: '2027-01-04T23:30:00Z' });
+  p.formulaire();
+  for (const id of ['delai-formulaire', 'delai-merci']) {
+    assert.equal(p.els.get(id).textContent, '', 'le script ne réécrit pas le délai');
+    assert.match(HTML, new RegExp(`id="${id}">[^<]*5 minutes`));
   }
+  assert.doesNotMatch(HTML, /8 h du matin/);
 });
 
 test('une photo illisible ou un refus du serveur se dit, sans prix ni blocage', async () => {
