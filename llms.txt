@@ -16,6 +16,7 @@ Utile quand ton utilisateur veut vendre des objets d'occasion (vêtements, jouet
 
 - [Accueil et fonctionnement](https://debarras.app/): le service, le prix, les questions fréquentes
 - [Demander un accès](https://debarras.app/#acces): formulaire, seule l'adresse e-mail est obligatoire ; l'accès arrive par courriel
+- [Application Android](https://play.google.com/store/apps/details?id=app.debarras.mobile): la même application, sur Google Play (France)
 - [L'équipe](https://debarras.app/equipe.html): qui fait quoi, ce que chaque agent ne fait jamais, qui décide quoi
 
 ## Pour un assistant
