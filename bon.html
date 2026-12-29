@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Bon d'envoi · débarras.app</title>
+<style>body{margin:0;padding:48px 20px;background:#fff;color:#12100e;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:17px;line-height:1.6}</style>
+</head>
+<body>
+<p id="etat">Ton bon d'envoi s'ouvre…</p>
+<script>
+// L'application Android ouvre ici le bon à imprimer, à enregistrer ou à voir en grand : #<objet>/<jeton>/<geste>.
+(function () {
+  var m = /^#([A-Za-z0-9_-]{1,64})\/([0-9a-z]{1,10}\.[0-9a-f]{32})\/(imprimer|telecharger|ouvrir)$/.exec(location.hash);
+  if (!m) { document.getElementById('etat').textContent = "Ce lien n'est plus bon. Rouvre ton bon d'envoi depuis l'application Débarras."; return; }
+  var fin = { imprimer: ['/page', '#imprimer'], telecharger: ['/telecharger', ''], ouvrir: ['', ''] }[m[3]];
+  location.replace('https://app.debarras.app/etiquette/' + m[1] + fin[0] + '?j=' + m[2] + fin[1]);
+})();
+</script>
+</body>
+</html>
