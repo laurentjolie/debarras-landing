@@ -354,6 +354,8 @@
     border-radius: var(--rayon-sm); padding: 10px 16px; font-size: 0.88rem; font-weight: 600;
     font-family: inherit; justify-self: start;
   }
+  .repli-boutons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-copier { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; box-sizing: border-box; cursor: pointer; }
   .btn-copier:hover { border-color: var(--or-texte); color: var(--or-texte); }
 
   /* Sans JavaScript, le formulaire n'envoie rien : il n'a pas d'action HTML et
@@ -815,7 +817,12 @@
         </p>
         <p class="adresse">contact@debarras.app</p>
         <pre id="repli-texte"></pre>
-        <button type="button" class="btn-copier" id="btn-copier">Copier le message</button>
+        <div class="repli-boutons">
+          <button type="button" class="btn-copier" id="btn-copier-objet">Copier l'objet</button>
+          <button type="button" class="btn-copier" id="btn-copier">Copier le message</button>
+          <a class="btn-copier" id="repli-mailto" href="mailto:contact@debarras.app">Ouvrir dans ma messagerie</a>
+        </div>
+        <p>Envoie-le depuis l'adresse que tu as indiquée ; ton code arrive en réponse.</p>
       </div>
     </div>
   </div>
@@ -1224,6 +1231,7 @@
   var form = document.getElementById('form-acces');
   var repli = document.getElementById('repli');
   var repliTexte = document.getElementById('repli-texte');
+  var repliObjet = '', repliCorps = '';
   var repliMotif = document.getElementById('repli-motif');
   var merci = document.getElementById('merci');
   var controle = document.getElementById('controle');
@@ -1454,6 +1462,10 @@
     // Le texte de repli est préparé AVANT l'envoi, et il ne dépend pas de sa
     // réussite : quoi qu'il arrive ensuite, on ne perd jamais ce que la
     // personne a écrit.
+    repliObjet = sujet; repliCorps = corps;
+    var lienMail = document.getElementById('repli-mailto');
+    if (lienMail) lienMail.href = 'mailto:' + DESTINATAIRE +
+      '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
     repliTexte.textContent = 'À : ' + DESTINATAIRE + '\nObjet : ' + sujet + '\n\n' + corps;
 
     var corpsDemande = {
@@ -1581,22 +1593,28 @@
     });
   }
 
-  document.getElementById('btn-copier').addEventListener('click', function () {
-    var btn = this;
-    var texte = repliTexte.textContent;
-    function fini() { btn.textContent = 'Copié'; setTimeout(function () { btn.textContent = 'Copier le message'; }, 2000); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(texte).then(fini, secours);
-    } else secours();
-    function secours() {
-      var z = document.createElement('textarea');
-      z.value = texte; z.style.position = 'fixed'; z.style.opacity = '0';
-      document.body.appendChild(z); z.select();
-      try { document.execCommand('copy'); fini(); }
-      catch (err) { btn.textContent = 'Copie impossible, sélectionne le texte'; }
-      document.body.removeChild(z);
-    }
-  });
+  function brancherCopie(id, libelle, lire) {
+    var bouton = document.getElementById(id);
+    if (!bouton) return;
+    bouton.addEventListener('click', function () {
+      var btn = this;
+      var texte = lire();
+      function fini() { btn.textContent = 'Copié'; setTimeout(function () { btn.textContent = libelle; }, 2000); }
+      function secours() {
+        var z = document.createElement('textarea');
+        z.value = texte; z.style.position = 'fixed'; z.style.opacity = '0';
+        document.body.appendChild(z); z.select();
+        try { document.execCommand('copy'); fini(); }
+        catch (err) { btn.textContent = 'Copie impossible, sélectionne le texte'; }
+        document.body.removeChild(z);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texte).then(fini, secours);
+      } else secours();
+    });
+  }
+  brancherCopie('btn-copier-objet', 'Copier l\'objet', function () { return repliObjet; });
+  brancherCopie('btn-copier', 'Copier le message', function () { return repliCorps; });
 })();
 </script>
 
