@@ -16,7 +16,11 @@
   var m = /^#([A-Za-z0-9_-]{1,64})\/([0-9a-z]{1,10}\.[0-9a-f]{32})\/(imprimer|telecharger|ouvrir)$/.exec(location.hash);
   if (!m) { document.getElementById('etat').textContent = "Ce lien n'est plus bon. Rouvre ton bon d'envoi depuis l'application Débarras."; return; }
   var fin = { imprimer: ['/page', '#imprimer'], telecharger: ['/telecharger', ''], ouvrir: ['', ''] }[m[3]];
-  location.replace('https://app.debarras.app/etiquette/' + m[1] + fin[0] + '?j=' + m[2] + fin[1]);
+  var adresse = 'https://app.debarras.app/etiquette/' + m[1] + fin[0] + '?j=' + m[2] + fin[1];
+  if (m[3] !== 'telecharger') { location.replace(adresse); return; }
+  // Un téléchargement n'ouvre aucune page : celle-ci reste, et dit où est le fichier.
+  document.getElementById('etat').textContent = "Ton bon d'envoi s'enregistre dans les téléchargements de ton téléphone. Tu peux ensuite revenir dans Débarras.";
+  setTimeout(function () { location.replace(adresse); }, 400);
 })();
 </script>
 </body>
