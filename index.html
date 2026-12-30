@@ -1362,7 +1362,7 @@
 
   // Le défi anti-robot, seulement si le serveur le demande : sans lui, la demande reste « à vérifier » chez nous.
   // Invisible pour une vraie personne ; un échec ici n'empêche jamais l'envoi.
-  var jetonDefi = '';
+  var jetonDefi = '', widgetDefi = null;
   if (window.fetch) {
     fetch(API + '/defi').then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.cle_site) return;
@@ -1372,7 +1372,7 @@
       s.onload = function () {
         var zone = document.createElement('div');
         form.appendChild(zone);
-        window.turnstile.render(zone, { sitekey: j.cle_site, appearance: 'interaction-only',
+        widgetDefi = window.turnstile.render(zone, { sitekey: j.cle_site, appearance: 'interaction-only',
           callback: function (t) { jetonDefi = t; }, 'expired-callback': function () { jetonDefi = ''; } });
       };
       document.head.appendChild(s);
@@ -1578,7 +1578,12 @@
     var minuterie = setTimeout(function () { if (ctrl) { coupe = true; ctrl.abort(); } }, DELAI_MAX);
 
     var entetes = { 'Content-Type': 'application/json' };
-    if (jetonDefi) entetes['X-Turnstile'] = jetonDefi;
+    if (jetonDefi) {
+      entetes['X-Turnstile'] = jetonDefi;
+      // Un jeton ne sert qu'une fois : le suivant se prépare pour un éventuel second envoi.
+      jetonDefi = '';
+      window.turnstile.reset(widgetDefi);
+    }
     fetch(API, {
       method: 'POST',
       headers: entetes,
