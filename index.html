@@ -1360,6 +1360,25 @@
   // suite de la page.
   if (window.fetch) envoyerMesure(corpsDeMesure());
 
+  // Le défi anti-robot, seulement si le serveur le demande : sans lui, la demande reste « à vérifier » chez nous.
+  // Invisible pour une vraie personne ; un échec ici n'empêche jamais l'envoi.
+  var jetonDefi = '';
+  if (window.fetch) {
+    fetch(API + '/defi').then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.cle_site) return;
+      var s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true;
+      s.onload = function () {
+        var zone = document.createElement('div');
+        form.appendChild(zone);
+        window.turnstile.render(zone, { sitekey: j.cle_site, appearance: 'interaction-only',
+          callback: function (t) { jetonDefi = t; }, 'expired-callback': function () { jetonDefi = ''; } });
+      };
+      document.head.appendChild(s);
+    }).catch(function () {});
+  }
+
   function valeur(nom) {
     var el = form.elements[nom];
     return el ? String(el.value || '').trim() : '';
@@ -1558,9 +1577,11 @@
     var coupe = false;   // vrai si c'est NOTRE délai qui a coupé (type 'delai')
     var minuterie = setTimeout(function () { if (ctrl) { coupe = true; ctrl.abort(); } }, DELAI_MAX);
 
+    var entetes = { 'Content-Type': 'application/json' };
+    if (jetonDefi) entetes['X-Turnstile'] = jetonDefi;
     fetch(API, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: entetes,
       body: JSON.stringify(donnees),
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) {
