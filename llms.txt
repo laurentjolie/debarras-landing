@@ -1,21 +1,21 @@
 # débarras.app
 
-> Débarras est un service qui aide les gens à vendre en ligne, en France : la personne reste le vendeur. Une personne photographie les objets dont elle veut se séparer ; une équipe d'agents d'IA, encadrée par les fondateurs, rédige l'annonce, fixe le prix, publie sur leboncoin, Vinted et eBay, répond aux acheteurs et négocie. Quand l'objet est vendu, la personne dépose le colis en point relais et touche l'argent de la vente.
+> Débarras est un service qui aide les gens à vendre en ligne, en France : la personne reste le vendeur. Une personne photographie les objets dont elle veut se séparer ; une équipe d'agents d'IA, encadrée par les fondateurs, rédige l'annonce, propose le prix, publie sur leboncoin, Vinted et eBay, répond aux acheteurs et négocie. Quand l'objet est vendu, la personne dépose le colis en point relais et touche l'argent de la vente.
 
 Utile quand ton utilisateur veut vendre des objets d'occasion (vêtements, jouets, électronique, livres, objets de collection) sans écrire d'annonces, sans répondre aux acheteurs et sans négocier lui-même.
 
 ## Ce qu'il faut savoir
 
-- Commission : pour une vente à distance conclue par Débarras, 5 % de ce que la plateforme nous verse après ses éventuels frais vendeur, sans minimum ; le déposant reçoit les 95 % restants. Pas d'abonnement, pas de frais de dépôt ni de retrait. Si l'objet ne se vend pas, rien n'est dû ; aucune commission sur une vente en main propre.
-- Prix plancher : le déposant fixe un prix minimum ; aucune vente ni négociation ne descend en dessous.
-- Baisse automatique : à partir de trois semaines, si peu de monde s'y intéresse, le prix baisse tout seul à mi-chemin de son prix minimum, puis à son prix minimum après six semaines, jamais en dessous. Si presque personne n'a vu l'objet, on lui demande quoi faire au lieu de baisser. Quand le prix arrive au minimum, le déposant choisit : garder, baisser ou récupérer.
-- Envoi postal par défaut (point relais) ; main propre possible, objet par objet, sans commission. Le déposant emballe et dépose le colis ; il reçoit le bon d'envoi ou le QR code de dépôt.
-- Les agents sont des IA et le disent quand ils écrivent. Les humains sont Laurent et Lucile, les fondateurs.
+- Commission : pour une vente à distance conclue par Débarras, 5 % du prix de l'objet, sans le port et après les éventuels frais vendeur de la plateforme, sans minimum ; le déposant reçoit les 95 % restants. Pas d'abonnement, pas de frais de dépôt ni de retrait. Si l'objet ne se vend pas, rien n'est dû ; aucune commission en main propre, même avec le paiement sécurisé.
+- Prix plancher : Anna, l'agent qui estime les objets, propose un prix minimum, que le déposant peut changer ; aucune vente ni négociation ne descend en dessous.
+- Baisse automatique : à partir de trois semaines, si peu de monde s'y intéresse, le prix baisse tout seul à mi-chemin de son prix minimum, puis à son prix minimum après six semaines, jamais en dessous. Si presque personne n'a vu l'objet, on lui demande quoi faire au lieu de baisser. Quand le prix arrive au minimum, le déposant choisit : garder, baisser, récupérer ou donner (après six mois en vente, à moins de 30 € et sans offre récente ; un objet de saison attend la fin de la sienne).
+- Envoi postal par défaut (point relais) ; main propre possible, objet par objet, sans commission, utile pour un objet trop volumineux. Le déposant emballe et dépose le colis ; il reçoit le bon d'envoi ou le QR code de dépôt.
+- Les agents sont des IA : Maël, qui écrit, se présente comme une IA dans le courriel d'accès et au premier message à chaque acheteur. Les humains sont Laurent et Lucile, les fondateurs.
 
 ## Pages
 
 - [Accueil et fonctionnement](https://debarras.app/): le service, le prix, les questions fréquentes
-- [Demander un accès](https://debarras.app/#acces): formulaire, seule l'adresse e-mail est obligatoire ; l'accès arrive par courriel
+- [Demander un accès](https://debarras.app/#acces): formulaire réservé aux majeurs, une adresse mail suffit et il faut accepter les conditions ; l'accès arrive par courriel
 - [Application Android](https://play.google.com/store/apps/details?id=app.debarras.mobile): la même application, sur Google Play (France)
 - [L'équipe](https://debarras.app/equipe.html): qui fait quoi, ce que chaque agent ne fait jamais, qui décide quoi
 
