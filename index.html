@@ -208,6 +208,16 @@
   .carrousel-fleche--prec { left: 6px; }
   .carrousel-fleche--suiv { right: 6px; }
   @media (min-width: 701px) { .carrousel-fleche { display: flex; } }
+  /* Les ventes juste sous l'ouverture (Laurent, 01/01/2027) : plusieurs d'un coup d'œil, cartes plus petites. */
+  .section--ventes { padding-top: 34px; }
+  .section--ventes .titre h2 { font-size: clamp(20px, 2.4vw, 26px); }
+  .section--ventes .vente { flex-basis: min(168px, 40vw); }
+  .section--ventes .vente img { aspect-ratio: 1; }
+  .section--ventes .vente-corps { padding: 10px 12px 12px; gap: 4px; }
+  .section--ventes .vente-corps .puce { display: none; }
+  .section--ventes .vente h3 { font-size: .84rem; -webkit-line-clamp: 2; min-height: 2.7em; }
+  .section--ventes .vente .prix { font-size: .84rem; }
+  .section--ventes .vente .prix b { font-size: 1rem; }
 
   /* ── Zone de dépôt de la photo à estimer (ticket 21934) ─────────────── */
   .depot {
@@ -448,10 +458,10 @@
 
   <header class="ouverture ouverture--preuve" id="estimation">
     <div class="texte">
-      <h1 class="titrage">Prends une photo. <em>On s'occupe de la vente.</em></h1>
+      <h1 class="titrage">Commence par un seul objet. <em>On s'occupe de la vente.</em></h1>
       <p class="accroche">
-        On écrit l'annonce, on la publie sur leboncoin, Vinted et eBay, et on répond aux
-        acheteurs. Quand c'est vendu, tu déposes le colis.
+        Prends-le en photo : on écrit l'annonce, on la publie sur leboncoin, Vinted et eBay, et on
+        répond aux acheteurs. Il reste chez toi jusqu'à la vente, puis tu déposes le colis.
       </p>
       <form class="estimation" id="form-estimation" novalidate>
         <label class="depot" id="depot" for="f-estimation-photo">
@@ -475,28 +485,8 @@
     </div>
   </header>
 
-  <section class="section section--haut">
-    <div class="titre"><h2 class="titrage">Combien, qui, quand.</h2></div>
-    <div class="promesses">
-      <article class="promesse">
-        <h3 class="titrage">Combien tu touches</h3>
-        <p>Vendu 20 € sur Vinted ou leboncoin, tu touches 19 €. L'acheteur paie le port en plus.</p>
-      </article>
-      <article class="promesse">
-        <h3 class="titrage">Qui envoie</h3>
-        <p>Toi. On te donne le bon d'envoi, tu emballes et tu déposes le colis en point relais.
-           Jusque-là, l'objet reste chez toi.</p>
-      </article>
-      <article class="promesse">
-        <h3 class="titrage">Combien de temps</h3>
-        <p>L'annonce est prête en quelques minutes. La vente prend de quelques jours à
-           plusieurs mois. Dès que la plateforme nous a payés, on t'envoie ta part, aussi vite que possible.</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="titre"><h2 class="titrage">Vendu combien, touché combien.</h2></div>
+  <section class="section section--ventes" aria-labelledby="ventes-titre">
+    <div class="titre"><h2 class="titrage" id="ventes-titre">Déjà vendu.</h2></div>
     <!-- CARROUSEL-DEBUT : écrit par outils/generer-carrousel.mjs depuis ventes-carrousel.json (ventes finalisées et versées) -->
     <div class="carrousel">
       <button type="button" id="carrousel-prec" class="carrousel-fleche carrousel-fleche--prec" aria-label="Objets précédents">‹</button>
@@ -563,6 +553,27 @@
     <p class="etal-note">Sept vraies ventes, dont trois objets à nous. La moitié de nos ventes se font entre 6 et 21 €.</p>
     <!-- CARROUSEL-FIN -->
   </section>
+
+  <section class="section section--haut">
+    <div class="titre"><h2 class="titrage">Combien, qui, quand.</h2></div>
+    <div class="promesses">
+      <article class="promesse">
+        <h3 class="titrage">Combien tu touches</h3>
+        <p>Vendu 20 € sur Vinted ou leboncoin, tu touches 19 €. L'acheteur paie le port en plus.</p>
+      </article>
+      <article class="promesse">
+        <h3 class="titrage">Qui envoie</h3>
+        <p>Toi. On te donne le bon d'envoi, tu emballes et tu déposes le colis en point relais.
+           Jusque-là, l'objet reste chez toi.</p>
+      </article>
+      <article class="promesse">
+        <h3 class="titrage">Combien de temps</h3>
+        <p>L'annonce est prête en quelques minutes. La vente prend de quelques jours à
+           plusieurs mois. Dès que la plateforme nous a payés, on t'envoie ta part, aussi vite que possible.</p>
+      </article>
+    </div>
+  </section>
+
 
   <section class="section">
     <div class="titre"><h2 class="titrage">Comment ça se passe.</h2></div>
